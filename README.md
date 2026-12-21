@@ -1,5 +1,7 @@
 # my-tasks
 
+[![CI](https://github.com/simon123h/my-tasks/actions/workflows/ci.yml/badge.svg)](https://github.com/simon123h/my-tasks/actions/workflows/ci.yml)
+
 A minimal, local-first Kanban web UI for managing a Markdown task vault.
 
 ## Features
