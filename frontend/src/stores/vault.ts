@@ -30,6 +30,7 @@ function createVaultStore() {
   const activeProjectId = ref<string | null>(null);
   const showDone = ref(false);
   const showArchive = ref(false);
+  const connectionError = ref(false);
 
   // Guards against stale reads overwriting optimistic state: a full task
   // reload (e.g. triggered by window focus, which browsers fire right after a
@@ -54,13 +55,14 @@ function createVaultStore() {
     try {
       const res = await fetch("/api/projects");
       if (!res.ok) return;
+      connectionError.value = false;
       projects.value = await res.json();
       const target = (initialProjectId && projects.value.find((p) => p.id === initialProjectId)?.id) || projects.value[0]?.id;
       if (target) {
         await selectProject(target);
       }
     } catch {
-      // keep existing state on network error
+      connectionError.value = true;
     }
   }
 
@@ -87,6 +89,7 @@ function createVaultStore() {
     try {
       const res = await fetch(`/api/projects/${encodeURIComponent(projectId)}/tasks${qs}`);
       if (!res.ok) return;
+      connectionError.value = false;
       const data: Task[] = await res.json();
       // Drop responses superseded by a newer load.
       if (seq !== loadSeq) return;
@@ -96,7 +99,7 @@ function createVaultStore() {
       activeProjectId.value = projectId;
       tasks.value = data;
     } catch {
-      // keep existing tasks on network error
+      connectionError.value = true;
     }
   }
 
@@ -223,6 +226,7 @@ function createVaultStore() {
     activeProjectId,
     showDone,
     showArchive,
+    connectionError,
     loadProjects,
     createProject,
     renameProject,

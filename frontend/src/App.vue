@@ -7,6 +7,7 @@ import ProjectSidebar from "./components/ProjectSidebar.vue";
 import PromptModal from "./components/PromptModal.vue";
 import SettingsView from "./components/SettingsView.vue";
 import TopBar from "./components/TopBar.vue";
+import { t } from "./stores/i18n";
 import { useVaultStore } from "./stores/vault";
 
 const store = useVaultStore();
@@ -96,6 +97,12 @@ async function handleProjectPrompt(value: string) {
       />
 
       <main class="board-area">
+        <div v-if="store.connectionError" class="connection-banner" role="alert">
+          <span>{{ t.backendUnreachable }}</span>
+          <button type="button" class="btn-secondary retry-btn" @click="store.loadProjects(route.projectId.value)">
+            {{ t.retry }}
+          </button>
+        </div>
         <SettingsView v-if="showSettings" @close="showSettings = false" />
         <BoardView
           v-else-if="activeProject"
@@ -150,6 +157,24 @@ async function handleProjectPrompt(value: string) {
   flex-direction: column;
   padding: 0;
   overflow: hidden;
+}
+.connection-banner {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  padding: 0.45rem 1rem;
+  font-size: 0.85rem;
+  background: #fef2f2;
+  color: #dc2626;
+  border-bottom: 1px solid #fecaca;
+}
+.retry-btn {
+  padding: 0.2rem 0.6rem;
+  font-size: 0.8rem;
+  border-radius: 6px;
+  border: 1px solid var(--theme-border);
+  cursor: pointer;
 }
 </style>
 
