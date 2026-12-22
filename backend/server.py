@@ -502,7 +502,7 @@ def purge_old_done(vault_dir: Path, days: int) -> tuple[int, int, float, float]:
 
 def main() -> None:
     load_dotenv()
-    default_vault = os.environ.get("VAULT_PATH") or os.environ.get("JOTTER_VAULT") or "./vault"
+    default_vault = os.environ.get("VAULT_PATH") or "./vault"
     default_static = Path(__file__).resolve().parent.parent / "frontend" / "dist"
     default_purge = int(os.environ.get("PURGE_DONE_DAYS") or 90)
     parser = argparse.ArgumentParser(description=__doc__)
