@@ -65,6 +65,10 @@ KNOWN_TASK_KEYS = (
 )
 
 
+def is_task_file(name: str) -> bool:
+    return name.endswith(".md") and not name.startswith(".") and name.lower() not in IGNORED_FILES
+
+
 def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     lines = text.splitlines(keepends=True)
     if not lines or lines[0].rstrip() != "---":
@@ -139,8 +143,7 @@ def list_tasks(proj_dir: Path, project_id: str, skip_errors: bool = False) -> li
     entries: list[tuple[Path, int]] = []
     with os.scandir(proj_dir) as it:
         for entry in it:
-            name = entry.name
-            if not name.endswith(".md") or name.startswith(".") or name.lower() in IGNORED_FILES:
+            if not is_task_file(entry.name):
                 continue
             entries.append((Path(entry.path), entry.stat(follow_symlinks=False).st_mtime_ns))
 
@@ -400,7 +403,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             if isinstance(rename, dict) and rename.get("from") and rename.get("to"):
                 old_b, new_b = str(rename["from"]), str(rename["to"])
                 for p in proj_dir.glob("*.md"):
-                    if p.name.startswith(".") or p.name.lower() in IGNORED_FILES:
+                    if not is_task_file(p.name):
                         continue
                     t_meta, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
                     t = read_task_file(p, parts[2])
