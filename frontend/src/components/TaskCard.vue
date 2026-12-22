@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { AlarmClock, CalendarDays, Check, CheckSquare, ExternalLink, Flag, Repeat } from "@lucide/vue";
 import type { Task } from "../stores/vault";
+import { dateIso } from "../utils/dates";
 
 const props = defineProps<{
   task: Task;
@@ -42,7 +43,7 @@ const firstLink = computed(() => {
 
 const dueStatus = computed(() => {
   if (!props.task.due_date || props.task.status === "done") return null;
-  const today = new Date().toISOString().slice(0, 10);
+  const today = dateIso();
   if (props.task.due_date < today) return "overdue";
   if (props.task.due_date === today) return "today";
   return null;

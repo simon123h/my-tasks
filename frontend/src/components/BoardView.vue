@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { useKeyboard } from "../composables/useKeyboard";
 import { useVaultStore, type Project, type Task } from "../stores/vault";
+import { dateIso } from "../utils/dates";
 import BulkActionBar from "./BulkActionBar.vue";
 import BulkColorModal from "./BulkColorModal.vue";
 import BulkDateModal from "./BulkDateModal.vue";
@@ -92,15 +93,14 @@ const filteredTasks = computed(() => {
       if (recentMatch) return withinDays(t.created_at, Number(recentMatch[1]));
       const reviewMatch = tok.match(/^review:(\d+)d$/);
       if (reviewMatch) return t.status === "done" && withinDays(t.updated_at, Number(reviewMatch[1]));
-      if (tok === "due:today") return t.due_date === new Date().toISOString().slice(0, 10);
+      if (tok === "due:today") return t.due_date === dateIso();
       const dueDaysMatch = tok.match(/^due:(\d+)d$/);
       if (dueDaysMatch) {
-        const days = Math.max(1, Number(dueDaysMatch[1]));
-        const cutoff = new Date(Date.now() + (days - 1) * 86_400_000).toISOString().slice(0, 10);
+        const cutoff = dateIso(Math.max(1, Number(dueDaysMatch[1])) - 1);
         return !!t.due_date && t.status !== "done" && t.due_date <= cutoff;
       }
       if (tok === "due:overdue") {
-        return !!t.due_date && t.status !== "done" && t.due_date < new Date().toISOString().slice(0, 10);
+        return !!t.due_date && t.status !== "done" && t.due_date < dateIso();
       }
       if (tok.startsWith("due:")) return t.due_date === tok.slice(4);
       if (tok === "plan:today") {
@@ -108,7 +108,7 @@ const filteredTasks = computed(() => {
           !!t.planned_date &&
           t.status !== "done" &&
           /^\d{4}-\d{2}-\d{2}$/.test(t.planned_date) &&
-          t.planned_date <= new Date().toISOString().slice(0, 10)
+          t.planned_date <= dateIso()
         );
       }
       if (tok === "plan:overdue") {
@@ -116,13 +116,12 @@ const filteredTasks = computed(() => {
           !!t.planned_date &&
           t.status !== "done" &&
           /^\d{4}-\d{2}-\d{2}$/.test(t.planned_date) &&
-          t.planned_date < new Date().toISOString().slice(0, 10)
+          t.planned_date < dateIso()
         );
       }
       const planDaysMatch = tok.match(/^plan:(\d+)d$/);
       if (planDaysMatch) {
-        const days = Math.max(1, Number(planDaysMatch[1]));
-        const cutoff = new Date(Date.now() + (days - 1) * 86_400_000).toISOString().slice(0, 10);
+        const cutoff = dateIso(Math.max(1, Number(planDaysMatch[1])) - 1);
         return !!t.planned_date && t.status !== "done" && /^\d{4}-\d{2}-\d{2}$/.test(t.planned_date) && t.planned_date <= cutoff;
       }
       if (tok.startsWith("plan:")) return t.planned_date === tok.slice(5);

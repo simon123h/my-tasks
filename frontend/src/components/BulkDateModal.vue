@@ -2,6 +2,7 @@
 import { onMounted, ref } from "vue";
 import { onKeyStroke } from "../composables/useEvent";
 import { X } from "@lucide/vue";
+import { dateIso as addDays } from "../utils/dates";
 
 defineProps<{
   title: string;
@@ -32,12 +33,6 @@ onKeyStroke(["t", "m", "w", "c"], (e) => {
   else if (e.key === "w") pick(addDays(7));
   else if (e.key === "c") pick(null);
 });
-
-function addDays(days: number): string {
-  const d = new Date();
-  d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
-}
 
 function pick(date: string | null) {
   emit("select", date);

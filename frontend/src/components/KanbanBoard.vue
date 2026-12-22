@@ -3,6 +3,7 @@ import { computed, ref } from "vue";
 import { Eye, EyeOff, MoreVertical, Plus } from "@lucide/vue";
 import { t } from "../stores/i18n";
 import { useVaultStore, type Project, type Task } from "../stores/vault";
+import { dateIso } from "../utils/dates";
 import ColumnModal from "./ColumnModal.vue";
 import TaskCard from "./TaskCard.vue";
 
@@ -154,7 +155,7 @@ const displayedBuckets = computed<Array<{ name: string; ghost?: boolean }>>(() =
 
 function displayedTasks(bucket: string): Array<Task & { _ghost?: boolean }> {
   const dragged = draggedTask.value;
-  const cutoff = horizonDays.value > 0 ? new Date(Date.now() + (horizonDays.value - 1) * 86_400_000).toISOString().slice(0, 10) : null;
+  const cutoff = horizonDays.value > 0 ? dateIso(horizonDays.value - 1) : null;
   const list: Array<Task & { _ghost?: boolean }> = props.tasks.filter((t) => {
     if (t.status !== bucket) return false;
     if (cutoff && t.planned_date && /^\d{4}-\d{2}-\d{2}$/.test(t.planned_date) && t.planned_date > cutoff) {
