@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
 import { useEventListener } from "./composables/useEvent";
+import { useProjectRoute } from "./router";
 import BoardView from "./components/BoardView.vue";
 import ProjectSidebar from "./components/ProjectSidebar.vue";
 import PromptModal from "./components/PromptModal.vue";
@@ -10,8 +10,7 @@ import TopBar from "./components/TopBar.vue";
 import { useVaultStore } from "./stores/vault";
 
 const store = useVaultStore();
-const route = useRoute();
-const router = useRouter();
+const route = useProjectRoute();
 const filterText = ref("");
 const isCreatingTask = ref(false);
 const showSettings = ref(false);
@@ -37,14 +36,10 @@ watch(
 );
 
 onMounted(async () => {
-  await router.isReady();
-  const paramId = route.params.projectId as string | undefined;
+  const paramId = route.projectId.value;
   await store.loadProjects(paramId);
   if (store.activeProjectId && store.activeProjectId !== paramId) {
-    router.replace({
-      name: "project",
-      params: { projectId: store.activeProjectId },
-    });
+    route.replace(store.activeProjectId);
   }
 });
 
@@ -54,18 +49,15 @@ useEventListener(window, "focus", () => {
   }
 });
 
-watch(
-  () => route.params.projectId,
-  (id) => {
-    if (typeof id === "string" && id && id !== store.activeProjectId) {
-      store.selectProject(id);
-    }
+watch(route.projectId, (id) => {
+  if (id && id !== store.activeProjectId) {
+    store.selectProject(id);
   }
-);
+});
 
 function openProject(projectId: string) {
   showSettings.value = false;
-  router.push({ name: "project", params: { projectId } });
+  route.push(projectId);
 }
 
 async function handleProjectPrompt(value: string) {
