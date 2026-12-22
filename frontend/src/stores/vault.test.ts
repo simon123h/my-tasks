@@ -1,6 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createPinia, setActivePinia } from "pinia";
-import { useVaultStore } from "./vault";
+import { resetVaultStore, useVaultStore } from "./vault";
 
 function mockFetch(responses: Array<{ status?: number; json: unknown }>) {
   const queue = [...responses];
@@ -16,7 +15,7 @@ function mockFetch(responses: Array<{ status?: number; json: unknown }>) {
 
 describe("useVaultStore", () => {
   beforeEach(() => {
-    setActivePinia(createPinia());
+    resetVaultStore();
   });
 
   it("loads projects, selects project, and manages tasks & buckets", async () => {
