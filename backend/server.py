@@ -84,6 +84,11 @@ def parse_frontmatter(text: str) -> tuple[dict[str, Any], str]:
     return data, body
 
 
+def dump_frontmatter(meta: dict[str, Any], body: str = "") -> str:
+    yaml_text = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True).strip()
+    return f"---\n{yaml_text}\n---\n\n{body}" if body else f"---\n{yaml_text}\n---\n"
+
+
 def atomic_write(path: Path, content: str) -> None:
     tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
     tmp.write_text(content, encoding="utf-8")
@@ -256,9 +261,8 @@ def write_task_file(path: Path, data: dict[str, Any], existing_meta: dict[str, A
         if k not in ordered:
             ordered[k] = v
 
-    yaml_text = yaml.safe_dump(ordered, sort_keys=False, allow_unicode=True).strip()
     body = data.get("body", "").strip("\n")
-    content = f"---\n{yaml_text}\n---\n\n{body}\n" if body else f"---\n{yaml_text}\n---\n"
+    content = dump_frontmatter(ordered, f"{body}\n" if body else "")
     atomic_write(path, content)
 
 
@@ -356,8 +360,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             proj_dir = self.vault_dir / project_id
             proj_dir.mkdir(parents=True, exist_ok=True)
             buckets = list(DEFAULT_BUCKETS)
-            yaml_text = yaml.safe_dump({"title": title, "buckets": buckets}, sort_keys=False, allow_unicode=True).strip()
-            atomic_write(proj_dir / "index.md", f"---\n{yaml_text}\n---\n")
+            atomic_write(proj_dir / "index.md", dump_frontmatter({"title": title, "buckets": buckets}))
             self._send_json(HTTPStatus.CREATED, {"id": project_id, "title": title, "buckets": buckets})
             return
         if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
@@ -417,9 +420,7 @@ class VaultHandler(BaseHTTPRequestHandler):
                     if t["status"] == old_b:
                         t["status"] = new_b
                         write_task_file(p, t, t_meta)
-            yaml_text = yaml.safe_dump(meta, sort_keys=False, allow_unicode=True).strip()
-            content = f"---\n{yaml_text}\n---\n\n{body}" if body else f"---\n{yaml_text}\n---\n"
-            atomic_write(index_path, content)
+            atomic_write(index_path, dump_frontmatter(meta, body))
             self._send_json(HTTPStatus.OK, {"id": parts[2], "buckets": meta.get("buckets", [])})
             return
         if len(parts) == 5 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
