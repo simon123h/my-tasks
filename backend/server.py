@@ -190,8 +190,12 @@ def list_tasks(proj_dir: Path, project_id: str, skip_errors: bool = False) -> li
     return tasks
 
 
-def read_task_file(path: Path, project_id: str) -> dict[str, Any]:
-    meta, body = parse_frontmatter(path.read_text(encoding="utf-8"))
+def read_task_file(
+    path: Path,
+    project_id: str,
+    parsed: tuple[dict[str, Any], str] | None = None,
+) -> dict[str, Any]:
+    meta, body = parsed if parsed is not None else parse_frontmatter(path.read_text(encoding="utf-8"))
     due = meta.get("due_date") or meta.get("dueDate")
     planned = meta.get("planned_date") or meta.get("plannedDate")
     tags = meta.get("tags") if isinstance(meta.get("tags"), list) else []
@@ -404,11 +408,11 @@ class VaultHandler(BaseHTTPRequestHandler):
                 for p in proj_dir.glob("*.md"):
                     if not is_task_file(p.name):
                         continue
-                    t_meta, _ = parse_frontmatter(p.read_text(encoding="utf-8"))
-                    t = read_task_file(p, parts[2])
+                    parsed = parse_frontmatter(p.read_text(encoding="utf-8"))
+                    t = read_task_file(p, parts[2], parsed)
                     if t["status"] == old_b:
                         t["status"] = new_b
-                        write_task_file(p, t, t_meta)
+                        write_task_file(p, t, parsed[0])
             atomic_write(index_path, dump_frontmatter(meta, body))
             self._send_json(HTTPStatus.OK, {"id": parts[2], "buckets": meta.get("buckets", [])})
             return
@@ -417,8 +421,9 @@ class VaultHandler(BaseHTTPRequestHandler):
             if not task_path.is_file():
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Task not found"})
                 return
-            existing_meta, _ = parse_frontmatter(task_path.read_text(encoding="utf-8"))
-            current = read_task_file(task_path, parts[2])
+            parsed = parse_frontmatter(task_path.read_text(encoding="utf-8"))
+            existing_meta = parsed[0]
+            current = read_task_file(task_path, parts[2], parsed)
             updates = self._read_json()
             for key in ("title", "status", "position", "tags", "due_date", "planned_date", "priority", "color", "body"):
                 if key in updates:
