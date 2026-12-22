@@ -233,26 +233,15 @@ def write_task_file(path: Path, data: dict[str, Any], existing_meta: dict[str, A
     meta["title"] = data["title"]
     meta["status"] = data["status"]
     meta["position"] = data["position"]
-    if data.get("tags"):
-        meta["tags"] = data["tags"]
-    else:
-        meta.pop("tags", None)
-    if data.get("due_date"):
-        meta["due_date"] = data["due_date"]
-    else:
-        meta.pop("due_date", None)
-    if data.get("planned_date"):
-        meta["planned_date"] = data["planned_date"]
-    else:
-        meta.pop("planned_date", None)
+    for key in ("tags", "due_date", "planned_date", "color"):
+        if data.get(key):
+            meta[key] = data[key]
+        else:
+            meta.pop(key, None)
     if data.get("priority") and data["priority"] != "none":
         meta["priority"] = data["priority"]
     else:
         meta.pop("priority", None)
-    if data.get("color"):
-        meta["color"] = data["color"]
-    else:
-        meta.pop("color", None)
     meta.setdefault("created_at", now)
     meta["updated_at"] = now
 
