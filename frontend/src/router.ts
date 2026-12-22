@@ -22,7 +22,7 @@ export function useProjectRoute() {
   function push(id: string) {
     const path = projectPath(id);
     if (window.location.pathname !== path) {
-      window.history.pushState(null, "", path);
+      window.history.pushState(null, "", `${path}${window.location.search}`);
     }
     projectId.value = id;
   }
@@ -30,7 +30,7 @@ export function useProjectRoute() {
   function replace(id: string) {
     const path = projectPath(id);
     if (window.location.pathname !== path) {
-      window.history.replaceState(null, "", path);
+      window.history.replaceState(null, "", `${path}${window.location.search}`);
     }
     projectId.value = id;
   }

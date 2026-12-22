@@ -12,7 +12,7 @@ import { useVaultStore } from "./stores/vault";
 
 const store = useVaultStore();
 const route = useProjectRoute();
-const filterText = ref("");
+const filterText = ref(new URLSearchParams(window.location.search).get("q") ?? "");
 const isCreatingTask = ref(false);
 const showSettings = ref(false);
 const showShortcuts = ref(false);
@@ -47,6 +47,18 @@ onMounted(async () => {
 useEventListener(window, "focus", () => {
   if (store.activeProjectId && !isCreatingTask.value && !showSettings.value && !showShortcuts.value && !projectPrompt.value) {
     store.selectProject(store.activeProjectId);
+  }
+});
+
+watch(filterText, (val) => {
+  const params = new URLSearchParams(window.location.search);
+  const trimmed = val.trim();
+  if (trimmed) params.set("q", trimmed);
+  else params.delete("q");
+  const qs = params.toString();
+  const next = qs ? `${window.location.pathname}?${qs}` : window.location.pathname;
+  if (`${window.location.pathname}${window.location.search}` !== next) {
+    window.history.replaceState(null, "", next);
   }
 });
 
