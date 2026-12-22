@@ -1,6 +1,7 @@
 # my-tasks
 
 [![CI](https://github.com/simon123h/my-tasks/actions/workflows/ci.yml/badge.svg)](https://github.com/simon123h/my-tasks/actions/workflows/ci.yml)
+[![Lines of Code](https://img.shields.io/endpoint?url=https%3A%2F%2Ftokei.kojix2.net%2Fbadge%2Fgithub%2Fsimon123h%2Fmy-tasks%2Flines)](https://github.com/simon123h/my-tasks)
 
 A minimal, local-first Kanban web UI for managing a Markdown task vault.
 
