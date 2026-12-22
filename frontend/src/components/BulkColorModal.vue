@@ -97,11 +97,4 @@ onKeyStroke("Escape", (e) => {
   flex: 1;
   text-align: left;
 }
-kbd {
-  font-size: 0.75rem;
-  color: var(--theme-text-muted);
-  background: var(--theme-bg-column);
-  padding: 0.1rem 0.35rem;
-  border-radius: 4px;
-}
 </style>

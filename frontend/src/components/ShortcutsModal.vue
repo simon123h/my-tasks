@@ -87,11 +87,7 @@ const GROUPS = [
   font-size: 0.85rem;
 }
 kbd {
-  font-size: 0.75rem;
-  color: var(--theme-text-muted);
-  background: var(--theme-bg-column);
   border: 1px solid var(--theme-border);
   padding: 0.1rem 0.4rem;
-  border-radius: 4px;
 }
 </style>
