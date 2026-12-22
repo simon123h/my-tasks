@@ -26,17 +26,17 @@ cd my-tasks
 python3 backend/server.py --vault /path/to/your/vault
 ```
 
-Open `http://127.0.0.1:8421` in your browser.
+Open `http://127.0.0.1:8080` in your browser.
 
 ## Run from Source
 
-Requires Python 3.10+ (with `pyyaml`) and Node.js 20+:
+Requires Python 3.10+ (with `pyyaml`) and Node.js 24+:
 
 ```bash
 npm install
-npm run dev     # starts backend (:8421) + Vite dev server (:5173)
+npm run dev     # starts backend (:8080) + Vite dev server (:5173)
 npm run build   # builds frontend/dist/
-npm run serve   # serves backend + frontend/dist/ on :8421
+npm run serve   # serves backend + frontend/dist/ on :8080
 ```
 
 ## Documentation
