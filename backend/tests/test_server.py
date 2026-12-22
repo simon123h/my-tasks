@@ -115,3 +115,21 @@ def test_purge_old_done(tmp_path: Path) -> None:
 
     loaded2, purged2, _, _ = purge_old_done(tmp_path, 0)
     assert loaded2 == 2 and purged2 == 0
+
+
+def test_list_tasks_skip_errors(tmp_path: Path) -> None:
+    import pytest
+    import yaml
+
+    from server import list_tasks
+
+    proj = tmp_path / "demo"
+    proj.mkdir()
+    (proj / "valid.md").write_text("---\ntitle: Valid\nstatus: todo\n---\n", encoding="utf-8")
+    (proj / "broken.md").write_text("---\ntitle: [unclosed\n---\n", encoding="utf-8")
+
+    tasks = list_tasks(proj, "demo", skip_errors=True)
+    assert [t["id"] for t in tasks] == ["valid"]
+
+    with pytest.raises(yaml.YAMLError):
+        list_tasks(proj, "demo", skip_errors=False)
