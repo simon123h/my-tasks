@@ -28,6 +28,9 @@ function minifyVendor(): Plugin {
 export default defineConfig({
   define: {
     __APP_VERSION__: JSON.stringify(getAppVersion()),
+    __VUE_OPTIONS_API__: false,
+    __VUE_PROD_DEVTOOLS__: false,
+    __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
   },
   plugins: [vue(), minifyVendor()],
   build: {
