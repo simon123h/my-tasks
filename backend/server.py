@@ -265,21 +265,11 @@ class VaultHandler(BaseHTTPRequestHandler):
 
     def log_message(self, format: str, *args: Any) -> None:
         ts = datetime.now().strftime("%H:%M:%S")
-        use_color = sys.stderr.isatty() and "NO_COLOR" not in os.environ
         if len(args) >= 2 and isinstance(args[0], str) and " " in args[0]:
-            parts = args[0].split(" ", 2)
-            req = f"{parts[0]} {parts[1]}" if len(parts) >= 2 else args[0]
-            code_str = str(args[1])
-            if use_color:
-                code_num = int(code_str) if code_str.isdigit() else 0
-                color = "\033[32m" if 200 <= code_num < 300 else "\033[33m" if 300 <= code_num < 500 else "\033[31m"
-                sys.stderr.write(f"\033[2m[{ts}]\033[0m {req} {color}{code_str}\033[0m\n")
-            else:
-                sys.stderr.write(f"[{ts}] {req} {code_str}\n")
+            req = " ".join(args[0].split(" ", 2)[:2])
+            sys.stderr.write(f"[{ts}] {req} {args[1]}\n")
         else:
-            msg = format % args if args else format
-            prefix = f"\033[2m[{ts}]\033[0m" if use_color else f"[{ts}]"
-            sys.stderr.write(f"{prefix} {msg}\n")
+            sys.stderr.write(f"[{ts}] {format % args if args else format}\n")
 
     def _send_json(self, status: int, payload: Any) -> None:
         self.send_response(status)
