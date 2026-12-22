@@ -140,7 +140,7 @@ async function bulkUpdate(updates: Partial<Task>) {
   selectedIds.value = new Set();
   await Promise.all(ids.map((id) => store.updateTask(props.project.id, id, updates)));
   if (updates.project_id && updates.project_id !== props.project.id) {
-    store.tasks = store.tasks.filter((t) => !ids.includes(t.id));
+    await store.selectProject(props.project.id, true);
   }
 }
 
@@ -184,19 +184,15 @@ function confirmRecurringDone(tasks: Task[]): boolean {
 
 async function handleMoveTask(task: Task, targetBucket: string, position?: number) {
   if (targetBucket === "done" && !confirmRecurringDone([task])) return;
-  const updates: Partial<Task> = { status: targetBucket };
-  if (position !== undefined) updates.position = position;
-  await store.updateTask(props.project.id, task.id, updates);
+  await store.updateTask(props.project.id, task.id, position !== undefined ? { status: targetBucket, position } : { status: targetBucket });
 }
 
 async function handleMoveTasks(moves: Array<{ task: Task; position?: number }>, targetBucket: string) {
   if (targetBucket === "done" && !confirmRecurringDone(moves.map((m) => m.task))) return;
   await Promise.all(
-    moves.map(({ task, position }) => {
-      const updates: Partial<Task> = { status: targetBucket };
-      if (position !== undefined) updates.position = position;
-      return store.updateTask(props.project.id, task.id, updates);
-    }),
+    moves.map(({ task, position }) =>
+      store.updateTask(props.project.id, task.id, position !== undefined ? { status: targetBucket, position } : { status: targetBucket })
+    )
   );
 }
 
