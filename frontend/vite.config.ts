@@ -1,6 +1,18 @@
+import { execSync } from "node:child_process";
 import { defineConfig, type Plugin } from "vite";
 import vue from "@vitejs/plugin-vue";
 import { transform } from "esbuild";
+
+function getAppVersion(): string {
+  try {
+    return execSync("git describe --tags --always --dirty", {
+      encoding: "utf-8",
+      stdio: ["ignore", "pipe", "ignore"],
+    }).trim();
+  } catch {
+    return "dev";
+  }
+}
 
 function minifyVendor(): Plugin {
   return {
@@ -14,6 +26,9 @@ function minifyVendor(): Plugin {
 }
 
 export default defineConfig({
+  define: {
+    __APP_VERSION__: JSON.stringify(getAppVersion()),
+  },
   plugins: [vue(), minifyVendor()],
   build: {
     minify: false,

@@ -4,6 +4,7 @@ import { activeLang, setLang, t } from "../stores/i18n";
 import { activeTheme, THEMES } from "../stores/theme";
 
 const emit = defineEmits<{ (e: "close"): void }>();
+const appVersion = __APP_VERSION__;
 </script>
 
 <template>
@@ -31,6 +32,11 @@ const emit = defineEmits<{ (e: "close"): void }>();
           {{ th.label }}
         </button>
       </div>
+    </div>
+
+    <div class="section version-section">
+      <div class="section-title">{{ t.version }}</div>
+      <div class="version-value">{{ appVersion }}</div>
     </div>
   </div>
 </template>
@@ -105,5 +111,14 @@ const emit = defineEmits<{ (e: "close"): void }>();
   border-color: var(--theme-primary);
   box-shadow: 0 0 0 2px var(--theme-primary);
   font-weight: 600;
+}
+.version-section {
+  border-top: 1px solid var(--theme-border);
+  padding-top: 1rem;
+}
+.version-value {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.85rem;
+  color: var(--theme-text-muted);
 }
 </style>
