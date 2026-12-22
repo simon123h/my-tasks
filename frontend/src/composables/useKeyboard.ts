@@ -1,5 +1,5 @@
 import { type Ref } from "vue";
-import { onKeyStroke } from "@vueuse/core";
+import { onKeyStroke } from "./useEvent";
 import type { Task } from "../stores/vault";
 
 interface UseKeyboardOptions {

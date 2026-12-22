@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onKeyStroke } from "@vueuse/core";
+import { onKeyStroke } from "../composables/useEvent";
 import { X } from "@lucide/vue";
 
 const emit = defineEmits<{ (e: "close"): void }>();
