@@ -153,8 +153,4 @@ function onDragEnd() {
 .project-list li.drag-ghost {
   opacity: 0.4;
 }
-.project-list li.drag-over {
-  outline: 1px dashed var(--accent);
-  background: var(--bg-hover, rgba(255, 255, 255, 0.06));
-}
 </style>

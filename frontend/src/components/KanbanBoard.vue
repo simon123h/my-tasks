@@ -456,10 +456,6 @@ function onDrop(targetBucket: string) {
   align-items: center;
   gap: 0.35rem;
 }
-.grip {
-  color: var(--theme-text-muted);
-  opacity: 0.7;
-}
 .column-header h3 {
   margin: 0;
   font-size: 0.9rem;
@@ -475,31 +471,6 @@ function onDrop(targetBucket: string) {
   background: var(--theme-bg-card);
   padding: 0.1rem 0.45rem;
   border-radius: 999px;
-}
-.quick-add {
-  display: flex;
-  gap: 0.35rem;
-}
-.quick-add input {
-  flex: 1;
-  min-width: 0;
-  font-size: 0.85rem;
-  padding: 0.4rem 0.55rem;
-  border: 1px solid var(--theme-border);
-  border-radius: 6px;
-  background: var(--theme-bg-card);
-  color: var(--theme-text-input);
-}
-.quick-add button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  background: var(--theme-primary);
-  color: #fff;
-  border: none;
-  border-radius: 6px;
-  padding: 0 0.55rem;
-  cursor: pointer;
 }
 .cards {
   display: grid;

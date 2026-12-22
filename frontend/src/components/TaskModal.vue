@@ -350,13 +350,6 @@ function submit() {
   color: var(--theme-text-input);
   border-color: var(--theme-accent);
 }
-.icon-btn {
-  background: transparent;
-  border: none;
-  cursor: pointer;
-  color: var(--theme-text-muted);
-  padding: 0.25rem;
-}
 .fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
@@ -386,33 +379,6 @@ textarea {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   resize: both;
   min-width: 100%;
-}
-.checklist-preview {
-  background: var(--theme-bg-column);
-  border: 1px solid var(--theme-border);
-  border-radius: 8px;
-  padding: 0.6rem 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-}
-.section-label {
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--theme-text-muted);
-  text-transform: uppercase;
-}
-.check-row {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 0.88rem;
-  color: var(--theme-text-main);
-  cursor: pointer;
-}
-.check-row .done {
-  text-decoration: line-through;
-  color: var(--theme-text-muted);
 }
 .modal-footer {
   display: flex;

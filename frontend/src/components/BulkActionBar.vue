@@ -91,7 +91,6 @@ const emit = defineEmits<{
   height: 18px;
   background: var(--theme-border);
 }
-.bulk-bar select,
 .bulk-btn {
   padding: 0.3rem 0.65rem;
   border-radius: 999px;
