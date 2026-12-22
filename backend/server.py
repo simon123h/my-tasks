@@ -25,6 +25,7 @@ from urllib.parse import parse_qs, unquote, urlparse
 import yaml
 
 IGNORED_FILES = {"index.md", "readme.md"}
+DEFAULT_BUCKETS = ["todo", "doing", "done"]
 RESERVED_NAMES = {
     "index",
     "readme",
@@ -106,6 +107,13 @@ def slugify(title: str, used_ids: set[str]) -> str:
     return candidate
 
 
+def _extract_buckets(meta: dict[str, Any]) -> list[str]:
+    raw = meta.get("buckets")
+    if isinstance(raw, list) and raw:
+        return [str(b["name"]) if isinstance(b, dict) and b.get("name") else str(b) for b in raw]
+    return list(DEFAULT_BUCKETS)
+
+
 def list_projects(vault_dir: Path) -> list[dict[str, Any]]:
     projects: list[dict[str, Any]] = []
     for entry in sorted(vault_dir.iterdir()):
@@ -113,7 +121,7 @@ def list_projects(vault_dir: Path) -> list[dict[str, Any]]:
             continue
         index_path = entry / "index.md"
         title = entry.name
-        buckets = ["todo", "doing", "done"]
+        buckets = list(DEFAULT_BUCKETS)
         pos = 1000.0
         if index_path.is_file():
             meta, _ = parse_frontmatter(index_path.read_text(encoding="utf-8"))
@@ -121,11 +129,7 @@ def list_projects(vault_dir: Path) -> list[dict[str, Any]]:
                 continue
             if meta.get("title"):
                 title = str(meta["title"])
-            if isinstance(meta.get("buckets"), list) and meta["buckets"]:
-                buckets = [
-                    str(b["name"]) if isinstance(b, dict) and b.get("name") else str(b)
-                    for b in meta["buckets"]
-                ]
+            buckets = _extract_buckets(meta)
             try:
                 pos = float(meta.get("position", 1000.0))
             except (TypeError, ValueError):
@@ -351,7 +355,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             project_id = slugify(title, used_ids)
             proj_dir = self.vault_dir / project_id
             proj_dir.mkdir(parents=True, exist_ok=True)
-            buckets = ["todo", "doing", "done"]
+            buckets = list(DEFAULT_BUCKETS)
             yaml_text = yaml.safe_dump({"title": title, "buckets": buckets}, sort_keys=False, allow_unicode=True).strip()
             atomic_write(proj_dir / "index.md", f"---\n{yaml_text}\n---\n")
             self._send_json(HTTPStatus.CREATED, {"id": project_id, "title": title, "buckets": buckets})
@@ -435,15 +439,11 @@ class VaultHandler(BaseHTTPRequestHandler):
                 if not target_dir.is_dir():
                     self._send_json(HTTPStatus.NOT_FOUND, {"error": "Target project not found"})
                     return
-                target_buckets = ["todo", "doing", "done"]
+                target_buckets = list(DEFAULT_BUCKETS)
                 target_index = target_dir / "index.md"
                 if target_index.is_file():
                     idx_meta, _ = parse_frontmatter(target_index.read_text(encoding="utf-8"))
-                    if isinstance(idx_meta.get("buckets"), list) and idx_meta["buckets"]:
-                        target_buckets = [
-                            str(b["name"]) if isinstance(b, dict) and b.get("name") else str(b)
-                            for b in idx_meta["buckets"]
-                        ]
+                    target_buckets = _extract_buckets(idx_meta)
                 if current["status"] not in target_buckets:
                     current["status"] = target_buckets[0]
                 current["project_id"] = target_proj
