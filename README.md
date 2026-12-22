@@ -5,6 +5,7 @@
 [![Python Version](https://img.shields.io/badge/Python-v3.10+-3776AB?logo=python&logoColor=white)](https://www.python.org/)
 [![Vue Version](https://img.shields.io/badge/Vue.js-v3.5+-4FC08D?logo=vue.js&logoColor=white)](https://vuejs.org/)
 [![Lines of Code](https://img.shields.io/endpoint?url=https%3A%2F%2Ftokei.kojix2.net%2Fbadge%2Fgithub%2Fsimon123h%2Fmy-tasks%2Flines)](https://github.com/simon123h/my-tasks)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE)
 
 A minimal, local-first Kanban web UI for managing a Markdown task vault.
 
