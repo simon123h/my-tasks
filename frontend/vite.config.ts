@@ -32,7 +32,7 @@ export default defineConfig({
     __VUE_PROD_DEVTOOLS__: false,
     __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: false,
   },
-  plugins: [vue(), minifyVendor()],
+  plugins: [vue({ template: { compilerOptions: { hoistStatic: false } } }), minifyVendor()],
   build: {
     minify: false,
     rollupOptions: {
