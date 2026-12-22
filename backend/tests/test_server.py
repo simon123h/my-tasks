@@ -133,3 +133,41 @@ def test_list_tasks_skip_errors(tmp_path: Path) -> None:
 
     with pytest.raises(yaml.YAMLError):
         list_tasks(proj, "demo", skip_errors=False)
+
+
+def test_static_serving_and_no_store(tmp_path: Path) -> None:
+    vault = tmp_path / "vault"
+    vault.mkdir()
+    static = tmp_path / "dist"
+    assets = static / "assets"
+    assets.mkdir(parents=True)
+    (static / "index.html").write_text("<html>app</html>", encoding="utf-8")
+    (assets / "app.js").write_text("console.log('ok');", encoding="utf-8")
+
+    VaultHandler.vault_dir = vault
+    VaultHandler.static_dir = static
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), VaultHandler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+        with urlopen(f"{base}/") as resp:
+            assert resp.status == 200
+            assert resp.headers.get("Cache-Control") == "no-store"
+            assert resp.read() == b"<html>app</html>"
+
+        # SPA fallback for client-side project routes also returns no-store index.html
+        with urlopen(f"{base}/projects/demo") as resp:
+            assert resp.status == 200
+            assert resp.headers.get("Cache-Control") == "no-store"
+            assert resp.read() == b"<html>app</html>"
+
+        # Static hashed assets do not get no-store
+        with urlopen(f"{base}/assets/app.js") as resp:
+            assert resp.status == 200
+            assert resp.headers.get("Cache-Control") is None
+            assert resp.read() == b"console.log('ok');"
+    finally:
+        srv.shutdown()
+        srv.server_close()
