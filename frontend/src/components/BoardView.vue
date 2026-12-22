@@ -171,6 +171,8 @@ async function bulkRemoveTag(tag: string) {
 async function bulkDelete() {
   if (!targetIds.value.length) return;
   const ids = [...targetIds.value];
+  const label = ids.length === 1 ? "this task" : `${ids.length} selected tasks`;
+  if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
   selectedIds.value = new Set();
   await Promise.all(ids.map((id) => store.deleteTask(props.project.id, id)));
 }
@@ -229,6 +231,7 @@ async function handleSaveTask(updates: Partial<Task>) {
 
 async function handleDeleteTask() {
   if (!selectedTask.value) return;
+  if (!window.confirm(`Delete "${selectedTask.value.title}"? This cannot be undone.`)) return;
   await store.deleteTask(props.project.id, selectedTask.value.id);
   selectedTask.value = null;
 }
