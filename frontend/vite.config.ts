@@ -37,6 +37,7 @@ export default defineConfig({
     minify: false,
     rollupOptions: {
       output: {
+        minifyInternalExports: false,
         manualChunks(id) {
           if (id.includes("node_modules")) {
             return "vendor";
