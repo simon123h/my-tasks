@@ -294,6 +294,9 @@ class VaultHandler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(raw)
 
+    def _parts(self) -> list[str]:
+        return [unquote(p) for p in urlparse(self.path).path.strip("/").split("/") if p]
+
     def _read_json(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0"))
         if length == 0:
@@ -304,7 +307,7 @@ class VaultHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.NO_CONTENT, {})
 
     def do_GET(self) -> None:  # noqa: N802
-        parts = [unquote(p) for p in urlparse(self.path).path.strip("/").split("/") if p]
+        parts = self._parts()
         if parts == ["api", "projects"]:
             self._send_json(HTTPStatus.OK, list_projects(self.vault_dir))
             return
@@ -340,7 +343,7 @@ class VaultHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
     def do_POST(self) -> None:  # noqa: N802
-        parts = [unquote(p) for p in urlparse(self.path).path.strip("/").split("/") if p]
+        parts = self._parts()
         if parts == ["api", "projects"]:
             payload = self._read_json()
             title = str(payload.get("title") or "Untitled Project").strip() or "Untitled Project"
@@ -381,7 +384,7 @@ class VaultHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
     def do_PATCH(self) -> None:  # noqa: N802
-        parts = [unquote(p) for p in urlparse(self.path).path.strip("/").split("/") if p]
+        parts = self._parts()
         if len(parts) == 3 and parts[:2] == ["api", "projects"]:
             proj_dir = self.vault_dir / parts[2]
             if not proj_dir.is_dir():
@@ -453,7 +456,7 @@ class VaultHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
     def do_DELETE(self) -> None:  # noqa: N802
-        parts = [unquote(p) for p in urlparse(self.path).path.strip("/").split("/") if p]
+        parts = self._parts()
         if len(parts) == 5 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
             task_path = self.vault_dir / parts[2] / f"{parts[4]}.md"
             if not task_path.is_file():
