@@ -135,7 +135,7 @@ _TASK_CACHE: dict[Path, tuple[int, dict[str, Any]]] = {}
 _CACHE_LOCK = threading.Lock()
 
 
-def list_tasks(proj_dir: Path, project_id: str) -> list[dict[str, Any]]:
+def list_tasks(proj_dir: Path, project_id: str, skip_errors: bool = False) -> list[dict[str, Any]]:
     entries: list[tuple[Path, int]] = []
     with os.scandir(proj_dir) as it:
         for entry in it:
@@ -154,31 +154,28 @@ def list_tasks(proj_dir: Path, project_id: str) -> list[dict[str, Any]]:
             else:
                 misses.append((path, mtime))
 
+    def _load(item: tuple[Path, int]) -> tuple[Path, int, dict[str, Any]] | None:
+        path, mtime = item
+        try:
+            return (path, mtime, read_task_file(path, project_id))
+        except yaml.YAMLError:
+            if skip_errors:
+                return None
+            raise
+
     if misses:
         if len(misses) > 1:
             with ThreadPoolExecutor(max_workers=min(8, len(misses))) as pool:
-                loaded = list(pool.map(lambda item: (item[0], item[1], read_task_file(item[0], project_id)), misses))
+                loaded = [res for res in pool.map(_load, misses) if res is not None]
         else:
-            path, mtime = misses[0]
-            loaded = [(path, mtime, read_task_file(path, project_id))]
+            res = _load(misses[0])
+            loaded = [res] if res is not None else []
         with _CACHE_LOCK:
             for path, mtime, task in loaded:
                 _TASK_CACHE[path] = (mtime, task)
                 tasks.append(dict(task))
 
     return tasks
-
-
-def read_task_cached(path: Path, project_id: str) -> dict[str, Any]:
-    mtime = path.stat().st_mtime_ns
-    with _CACHE_LOCK:
-        cached = _TASK_CACHE.get(path)
-    if cached and cached[0] == mtime:
-        return dict(cached[1])
-    task = read_task_file(path, project_id)
-    with _CACHE_LOCK:
-        _TASK_CACHE[path] = (mtime, task)
-    return dict(task)
 
 
 def read_task_file(path: Path, project_id: str) -> dict[str, Any]:
@@ -493,16 +490,11 @@ def purge_old_done(vault_dir: Path, days: int) -> tuple[int, int, float, float]:
     for proj_dir in vault_dir.iterdir():
         if not proj_dir.is_dir() or proj_dir.name.startswith("."):
             continue
-        for md_file in proj_dir.glob("*.md"):
-            if md_file.name.startswith(".") or md_file.name.lower() in IGNORED_FILES:
-                continue
-            try:
-                task = read_task_cached(md_file, proj_dir.name)
-            except yaml.YAMLError:
-                continue
+        for task in list_tasks(proj_dir, proj_dir.name, skip_errors=True):
             if cutoff and task["status"].lower() == "done" and task.get("updated_at"):
                 try:
                     if datetime.fromisoformat(task["updated_at"]).timestamp() < cutoff:
+                        md_file = proj_dir / f"{task['id']}.md"
                         tp0 = time.perf_counter()
                         md_file.unlink()
                         with _CACHE_LOCK:
