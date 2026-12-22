@@ -36,3 +36,22 @@
   cursor: pointer;
   color: var(--theme-text-muted);
 }
+
+.btn-primary {
+  background: var(--theme-primary);
+  color: #fff;
+}
+
+.btn-secondary {
+  background: var(--theme-bg-column);
+  color: var(--theme-text-main);
+  border-color: var(--theme-border);
+}
+
+.btn-danger {
+  background: #fef2f2;
+  color: #dc2626;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}

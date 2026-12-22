@@ -116,8 +116,6 @@ function submitAdd() {
   padding: 0.4rem 0.55rem;
 }
 .btn-primary {
-  background: var(--theme-primary);
-  color: #fff;
   border: none;
   border-radius: 6px;
   padding: 0.4rem 0.85rem;

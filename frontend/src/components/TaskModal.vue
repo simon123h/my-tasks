@@ -432,21 +432,7 @@ button {
   cursor: pointer;
   border: 1px solid transparent;
 }
-.btn-primary {
-  background: var(--theme-primary);
-  color: #fff;
-}
 .btn-secondary {
-  background: var(--theme-bg-column);
-  color: var(--theme-text-main);
-  border-color: var(--theme-border);
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-}
-.btn-danger {
-  background: #fef2f2;
-  color: #dc2626;
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
