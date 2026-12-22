@@ -14,6 +14,7 @@ import sys
 import threading
 import time
 import unicodedata
+from concurrent.futures import ThreadPoolExecutor
 from datetime import UTC, datetime
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -132,6 +133,40 @@ def list_projects(vault_dir: Path) -> list[dict[str, Any]]:
 
 _TASK_CACHE: dict[Path, tuple[int, dict[str, Any]]] = {}
 _CACHE_LOCK = threading.Lock()
+
+
+def list_tasks(proj_dir: Path, project_id: str) -> list[dict[str, Any]]:
+    entries: list[tuple[Path, int]] = []
+    with os.scandir(proj_dir) as it:
+        for entry in it:
+            name = entry.name
+            if not name.endswith(".md") or name.startswith(".") or name.lower() in IGNORED_FILES:
+                continue
+            entries.append((Path(entry.path), entry.stat(follow_symlinks=False).st_mtime_ns))
+
+    tasks: list[dict[str, Any]] = []
+    misses: list[tuple[Path, int]] = []
+    with _CACHE_LOCK:
+        for path, mtime in entries:
+            cached = _TASK_CACHE.get(path)
+            if cached and cached[0] == mtime:
+                tasks.append(dict(cached[1]))
+            else:
+                misses.append((path, mtime))
+
+    if misses:
+        if len(misses) > 1:
+            with ThreadPoolExecutor(max_workers=min(8, len(misses))) as pool:
+                loaded = list(pool.map(lambda item: (item[0], item[1], read_task_file(item[0], project_id)), misses))
+        else:
+            path, mtime = misses[0]
+            loaded = [(path, mtime, read_task_file(path, project_id))]
+        with _CACHE_LOCK:
+            for path, mtime, task in loaded:
+                _TASK_CACHE[path] = (mtime, task)
+                tasks.append(dict(task))
+
+    return tasks
 
 
 def read_task_cached(path: Path, project_id: str) -> dict[str, Any]:
@@ -280,11 +315,7 @@ class VaultHandler(BaseHTTPRequestHandler):
                 return
             query = parse_qs(urlparse(self.path).query)
             excluded = {s.strip().lower() for s in query.get("exclude", [""])[0].split(",") if s.strip()}
-            tasks = [
-                read_task_cached(p, parts[2])
-                for p in sorted(proj_dir.glob("*.md"))
-                if not p.name.startswith(".") and p.name.lower() not in IGNORED_FILES
-            ]
+            tasks = list_tasks(proj_dir, parts[2])
             if excluded:
                 tasks = [t for t in tasks if t["status"].lower() not in excluded]
             tasks.sort(key=lambda t: (t["position"], t["title"].lower()))
