@@ -24,13 +24,19 @@ def test_parse_frontmatter_and_slugify() -> None:
 def test_list_projects(tmp_path: Path) -> None:
     proj = tmp_path / "work"
     proj.mkdir()
-    (proj / "index.md").write_text("---\ntitle: Work\nbuckets: [todo, done]\n---\n", encoding="utf-8")
+    (proj / "index.md").write_text(
+        "---\ntitle: Work\nbuckets: [todo, done]\n---\n", encoding="utf-8"
+    )
 
     projects = list_projects(tmp_path)
-    assert projects == [{"id": "work", "title": "Work", "buckets": ["todo", "done"], "position": 1000.0}]
+    assert projects == [
+        {"id": "work", "title": "Work", "buckets": ["todo", "done"], "position": 1000.0}
+    ]
 
 
-def _req(url: str, method: str = "GET", payload: dict | None = None) -> tuple[int, dict | list | None]:
+def _req(
+    url: str, method: str = "GET", payload: dict | None = None
+) -> tuple[int, dict | list | None]:
     data = json.dumps(payload).encode("utf-8") if payload is not None else None
     headers = {"Content-Type": "application/json"} if data is not None else {}
     req = Request(url, data=data, headers=headers, method=method)
@@ -53,7 +59,9 @@ def test_http_crud_exclude_and_cross_project_move(tmp_path: Path) -> None:
     t.start()
     try:
         base = f"http://127.0.0.1:{port}"
-        status, created = _req(f"{base}/api/projects/p1/tasks", "POST", {"title": "My Task", "status": "doing"})
+        status, created = _req(
+            f"{base}/api/projects/p1/tasks", "POST", {"title": "My Task", "status": "doing"}
+        )
         assert status == 201 and isinstance(created, dict)
         tid = created["id"]
 
@@ -77,7 +85,11 @@ def test_http_crud_exclude_and_cross_project_move(tmp_path: Path) -> None:
         status, _ = _req(
             f"{base}/api/projects/new-proj",
             "PATCH",
-            {"title": "Renamed", "buckets": ["backlog", "done"], "rename_bucket": {"from": "todo", "to": "backlog"}},
+            {
+                "title": "Renamed",
+                "buckets": ["backlog", "done"],
+                "rename_bucket": {"from": "todo", "to": "backlog"},
+            },
         )
         assert status == 200
         _, proj_tasks = _req(f"{base}/api/projects/new-proj/tasks")

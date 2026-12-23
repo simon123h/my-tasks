@@ -196,7 +196,9 @@ def read_task_file(
     project_id: str,
     parsed: tuple[dict[str, Any], str] | None = None,
 ) -> dict[str, Any]:
-    meta, body = parsed if parsed is not None else parse_frontmatter(path.read_text(encoding="utf-8"))
+    meta, body = (
+        parsed if parsed is not None else parse_frontmatter(path.read_text(encoding="utf-8"))
+    )
     due = meta.get("due_date") or meta.get("dueDate")
     planned = meta.get("planned_date") or meta.get("plannedDate")
     tags = meta.get("tags") if isinstance(meta.get("tags"), list) else []
@@ -229,7 +231,9 @@ def read_task_file(
     }
 
 
-def write_task_file(path: Path, data: dict[str, Any], existing_meta: dict[str, Any] | None = None) -> None:
+def write_task_file(
+    path: Path, data: dict[str, Any], existing_meta: dict[str, Any] | None = None
+) -> None:
     meta: dict[str, Any] = dict(existing_meta or {})
     now = datetime.now(UTC).isoformat(timespec="seconds")
     meta["type"] = "task"
@@ -309,7 +313,9 @@ class VaultHandler(BaseHTTPRequestHandler):
                 self._send_json(HTTPStatus.NOT_FOUND, {"error": "Project not found"})
                 return
             query = parse_qs(urlparse(self.path).query)
-            excluded = {s.strip().lower() for s in query.get("exclude", [""])[0].split(",") if s.strip()}
+            excluded = {
+                s.strip().lower() for s in query.get("exclude", [""])[0].split(",") if s.strip()
+            }
             tasks = list_tasks(proj_dir, parts[2])
             if excluded:
                 tasks = [t for t in tasks if t["status"].lower() not in excluded]
@@ -324,7 +330,11 @@ class VaultHandler(BaseHTTPRequestHandler):
             if target.is_file():
                 mime, _ = mimetypes.guess_type(str(target))
                 raw = target.read_bytes()
-                etag = None if target.name == "index.html" else f'"{hashlib.sha256(raw).hexdigest()[:16]}"'
+                etag = (
+                    None
+                    if target.name == "index.html"
+                    else f'"{hashlib.sha256(raw).hexdigest()[:16]}"'
+                )
                 not_modified = etag is not None and self.headers.get("If-None-Match") == etag
                 self.send_response(HTTPStatus.NOT_MODIFIED if not_modified else HTTPStatus.OK)
                 self.send_header("Cache-Control", "no-store" if etag is None else "no-cache")
@@ -349,8 +359,12 @@ class VaultHandler(BaseHTTPRequestHandler):
             proj_dir = self.vault_dir / project_id
             proj_dir.mkdir(parents=True, exist_ok=True)
             buckets = list(DEFAULT_BUCKETS)
-            atomic_write(proj_dir / "index.md", dump_frontmatter({"title": title, "buckets": buckets}))
-            self._send_json(HTTPStatus.CREATED, {"id": project_id, "title": title, "buckets": buckets})
+            atomic_write(
+                proj_dir / "index.md", dump_frontmatter({"title": title, "buckets": buckets})
+            )
+            self._send_json(
+                HTTPStatus.CREATED, {"id": project_id, "title": title, "buckets": buckets}
+            )
             return
         if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
             proj_dir = self.vault_dir / parts[2]
@@ -421,7 +435,17 @@ class VaultHandler(BaseHTTPRequestHandler):
             existing_meta = parsed[0]
             current = read_task_file(task_path, parts[2], parsed)
             updates = self._read_json()
-            for key in ("title", "status", "position", "tags", "due_date", "planned_date", "priority", "color", "body"):
+            for key in (
+                "title",
+                "status",
+                "position",
+                "tags",
+                "due_date",
+                "planned_date",
+                "priority",
+                "color",
+                "body",
+            ):
                 if key in updates:
                     current[key] = updates[key]
             target_proj = str(updates.get("project_id") or parts[2])
@@ -510,19 +534,30 @@ def main() -> None:
     load_dotenv()
     default_vault = os.environ.get("VAULT_PATH") or "./vault"
     here = Path(__file__).resolve().parent
-    default_static = here / "static" if (here / "static").is_dir() else here.parent / "frontend" / "dist"
+    default_static = (
+        here / "static" if (here / "static").is_dir() else here.parent / "frontend" / "dist"
+    )
     default_purge = int(os.environ.get("PURGE_DONE_DAYS") or 90)
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--vault", type=Path, default=Path(default_vault), help="Path to the vault")
-    parser.add_argument("--static", type=Path, default=default_static, help="Optional static dist directory")
+    parser.add_argument(
+        "--static", type=Path, default=default_static, help="Optional static dist directory"
+    )
     parser.add_argument("--host", default="127.0.0.1")
     parser.add_argument("--port", type=int, default=8080)
-    parser.add_argument("--purge-done-days", type=int, default=default_purge, help="Purge done tasks older than N days on startup (default: 90, 0 = off)")
+    parser.add_argument(
+        "--purge-done-days",
+        type=int,
+        default=default_purge,
+        help="Purge done tasks older than N days on startup (default: 90, 0 = off)",
+    )
     args = parser.parse_args()
 
     VaultHandler.vault_dir = args.vault.resolve()
     VaultHandler.vault_dir.mkdir(parents=True, exist_ok=True)
-    VaultHandler.static_dir = args.static.resolve() if args.static and args.static.is_dir() else None
+    VaultHandler.static_dir = (
+        args.static.resolve() if args.static and args.static.is_dir() else None
+    )
     server = QuietHTTPServer((args.host, args.port), VaultHandler)
     print(f"Serving {VaultHandler.vault_dir} on http://{args.host}:{args.port}")
 
@@ -532,7 +567,9 @@ def main() -> None:
         )
         print(f"Loaded {loaded} tasks in {load_elapsed:.2f}s")
         if purged:
-            print(f"Purged {purged} done tasks older than {args.purge_done_days} days in {purge_elapsed:.2f}s")
+            print(
+                f"Purged {purged} done tasks older than {args.purge_done_days} days in {purge_elapsed:.2f}s"
+            )
 
     threading.Thread(target=_startup_scan, daemon=True).start()
     try:
