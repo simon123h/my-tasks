@@ -113,6 +113,13 @@ def slugify(title: str, used_ids: set[str]) -> str:
     return candidate
 
 
+def _to_float(value: Any, default: float = 1000.0) -> float:
+    try:
+        return float(value)
+    except (TypeError, ValueError):
+        return default
+
+
 def _extract_buckets(meta: dict[str, Any]) -> list[str]:
     raw = meta.get("buckets")
     if isinstance(raw, list) and raw:
@@ -136,10 +143,7 @@ def list_projects(vault_dir: Path) -> list[dict[str, Any]]:
             if meta.get("title"):
                 title = str(meta["title"])
             buckets = _extract_buckets(meta)
-            try:
-                pos = float(meta.get("position", 1000.0))
-            except (TypeError, ValueError):
-                pos = 1000.0
+            pos = _to_float(meta.get("position"))
         projects.append({"id": entry.name, "title": title, "buckets": buckets, "position": pos})
     projects.sort(key=lambda p: (p["position"], p["title"].lower()))
     return projects
@@ -202,13 +206,7 @@ def read_task_file(
     due = meta.get("due_date") or meta.get("dueDate")
     planned = meta.get("planned_date") or meta.get("plannedDate")
     tags = meta.get("tags") if isinstance(meta.get("tags"), list) else []
-    pos_raw = meta.get("position", 1000)
-    try:
-        pos = float(pos_raw)
-        if pos == 0:
-            pos = 1000.0
-    except (TypeError, ValueError):
-        pos = 1000.0
+    pos = _to_float(meta.get("position")) or 1000.0
 
     created = meta.get("created_at") or meta.get("createdAt")
     updated = meta.get("updated_at") or meta.get("updatedAt")
