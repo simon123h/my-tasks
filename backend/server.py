@@ -4,6 +4,7 @@
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import mimetypes
 import os
@@ -323,12 +324,18 @@ class VaultHandler(BaseHTTPRequestHandler):
             if target.is_file():
                 mime, _ = mimetypes.guess_type(str(target))
                 raw = target.read_bytes()
-                self.send_response(HTTPStatus.OK)
-                self.send_header("Content-Type", mime or "application/octet-stream")
-                self.send_header("Content-Length", str(len(raw)))
-                self.send_header("Cache-Control", "no-store")
+                etag = None if target.name == "index.html" else f'"{hashlib.sha256(raw).hexdigest()[:16]}"'
+                not_modified = etag is not None and self.headers.get("If-None-Match") == etag
+                self.send_response(HTTPStatus.NOT_MODIFIED if not_modified else HTTPStatus.OK)
+                self.send_header("Cache-Control", "no-store" if etag is None else "no-cache")
+                if etag is not None:
+                    self.send_header("ETag", etag)
+                if not not_modified:
+                    self.send_header("Content-Type", mime or "application/octet-stream")
+                    self.send_header("Content-Length", str(len(raw)))
                 self.end_headers()
-                self.wfile.write(raw)
+                if not not_modified:
+                    self.wfile.write(raw)
                 return
         self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
 
