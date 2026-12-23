@@ -306,31 +306,31 @@ class VaultHandler(BaseHTTPRequestHandler):
         self._send_json(HTTPStatus.NO_CONTENT, {})
 
     def do_GET(self) -> None:  # noqa: N802
-        parts = self._parts()
-        if parts == ["api", "projects"]:
-            self._send_json(HTTPStatus.OK, list_projects(self.vault_dir))
-            return
-        if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
-            proj_dir = self.vault_dir / parts[2]
-            if not proj_dir.is_dir():
-                self._not_found("Project not found")
-                return
-            query = parse_qs(urlparse(self.path).query)
-            excluded = {
-                s.strip().lower() for s in query.get("exclude", [""])[0].split(",") if s.strip()
-            }
-            tasks = list_tasks(proj_dir, parts[2])
-            if excluded:
-                tasks = [t for t in tasks if t["status"].lower() not in excluded]
-            tasks.sort(key=lambda t: (t["position"], t["title"].lower()))
-            self._send_json(HTTPStatus.OK, tasks)
-            return
-        if self.static_dir and not parts[:1] == ["api"]:
-            rel = "/".join(parts) or "index.html"
-            target = (self.static_dir / rel).resolve()
-            if not target.is_file() or self.static_dir.resolve() not in target.parents:
-                target = self.static_dir / "index.html"
-            if target.is_file():
+        match self._parts():
+            case ["api", "projects"]:
+                self._send_json(HTTPStatus.OK, list_projects(self.vault_dir))
+            case ["api", "projects", pid, "tasks"]:
+                proj_dir = self.vault_dir / pid
+                if not proj_dir.is_dir():
+                    self._not_found("Project not found")
+                    return
+                query = parse_qs(urlparse(self.path).query)
+                excluded = {
+                    s.strip().lower() for s in query.get("exclude", [""])[0].split(",") if s.strip()
+                }
+                tasks = list_tasks(proj_dir, pid)
+                if excluded:
+                    tasks = [t for t in tasks if t["status"].lower() not in excluded]
+                tasks.sort(key=lambda t: (t["position"], t["title"].lower()))
+                self._send_json(HTTPStatus.OK, tasks)
+            case parts if self.static_dir and parts[:1] != ["api"]:
+                rel = "/".join(parts) or "index.html"
+                target = (self.static_dir / rel).resolve()
+                if not target.is_file() or self.static_dir.resolve() not in target.parents:
+                    target = self.static_dir / "index.html"
+                if not target.is_file():
+                    self._not_found()
+                    return
                 mime, _ = mimetypes.guess_type(str(target))
                 raw = target.read_bytes()
                 etag = (
@@ -349,141 +349,141 @@ class VaultHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 if not not_modified:
                     self.wfile.write(raw)
-                return
-        self._not_found()
+            case _:
+                self._not_found()
 
     def do_POST(self) -> None:  # noqa: N802
-        parts = self._parts()
-        if parts == ["api", "projects"]:
-            payload = self._read_json()
-            title = str(payload.get("title") or "Untitled Project").strip() or "Untitled Project"
-            used_ids = {p.name.lower() for p in self.vault_dir.iterdir() if p.is_dir()}
-            project_id = slugify(title, used_ids)
-            proj_dir = self.vault_dir / project_id
-            proj_dir.mkdir(parents=True, exist_ok=True)
-            buckets = list(DEFAULT_BUCKETS)
-            atomic_write(
-                proj_dir / "index.md", dump_frontmatter({"title": title, "buckets": buckets})
-            )
-            self._send_json(
-                HTTPStatus.CREATED, {"id": project_id, "title": title, "buckets": buckets}
-            )
-            return
-        if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
-            proj_dir = self.vault_dir / parts[2]
-            if not proj_dir.is_dir():
-                self._not_found("Project not found")
-                return
-            payload = self._read_json()
-            used_ids = {p.stem.lower() for p in self.vault_dir.glob("*/*.md")}
-            title = str(payload.get("title") or "Untitled Task").strip() or "Untitled Task"
-            task_id = slugify(title, used_ids)
-            task = {
-                "id": task_id,
-                "project_id": parts[2],
-                "title": title,
-                "status": str(payload.get("status") or "todo"),
-                "position": float(payload.get("position") or 1000),
-                "tags": payload.get("tags") or [],
-                "due_date": payload.get("due_date"),
-                "planned_date": payload.get("planned_date"),
-                "priority": payload.get("priority") or "none",
-                "color": payload.get("color"),
-                "body": payload.get("body") or "",
-            }
-            write_task_file(proj_dir / f"{task_id}.md", task)
-            self._send_json(HTTPStatus.CREATED, task)
-            return
-        self._not_found()
+        match self._parts():
+            case ["api", "projects"]:
+                payload = self._read_json()
+                title = (
+                    str(payload.get("title") or "Untitled Project").strip() or "Untitled Project"
+                )
+                used_ids = {p.name.lower() for p in self.vault_dir.iterdir() if p.is_dir()}
+                project_id = slugify(title, used_ids)
+                proj_dir = self.vault_dir / project_id
+                proj_dir.mkdir(parents=True, exist_ok=True)
+                buckets = list(DEFAULT_BUCKETS)
+                atomic_write(
+                    proj_dir / "index.md", dump_frontmatter({"title": title, "buckets": buckets})
+                )
+                self._send_json(
+                    HTTPStatus.CREATED, {"id": project_id, "title": title, "buckets": buckets}
+                )
+            case ["api", "projects", pid, "tasks"]:
+                proj_dir = self.vault_dir / pid
+                if not proj_dir.is_dir():
+                    self._not_found("Project not found")
+                    return
+                payload = self._read_json()
+                used_ids = {p.stem.lower() for p in self.vault_dir.glob("*/*.md")}
+                title = str(payload.get("title") or "Untitled Task").strip() or "Untitled Task"
+                task_id = slugify(title, used_ids)
+                task = {
+                    "id": task_id,
+                    "project_id": pid,
+                    "title": title,
+                    "status": str(payload.get("status") or "todo"),
+                    "position": float(payload.get("position") or 1000),
+                    "tags": payload.get("tags") or [],
+                    "due_date": payload.get("due_date"),
+                    "planned_date": payload.get("planned_date"),
+                    "priority": payload.get("priority") or "none",
+                    "color": payload.get("color"),
+                    "body": payload.get("body") or "",
+                }
+                write_task_file(proj_dir / f"{task_id}.md", task)
+                self._send_json(HTTPStatus.CREATED, task)
+            case _:
+                self._not_found()
 
     def do_PATCH(self) -> None:  # noqa: N802
-        parts = self._parts()
-        if len(parts) == 3 and parts[:2] == ["api", "projects"]:
-            proj_dir = self.vault_dir / parts[2]
-            if not proj_dir.is_dir():
-                self._not_found("Project not found")
-                return
-            updates = self._read_json()
-            index_path = proj_dir / "index.md"
-            meta: dict[str, Any] = {}
-            body = ""
-            if index_path.is_file():
-                meta, body = parse_frontmatter(index_path.read_text(encoding="utf-8"))
-            if isinstance(updates.get("title"), str) and updates["title"].strip():
-                meta["title"] = updates["title"].strip()
-            if "position" in updates:
-                meta["position"] = float(updates["position"])
-            if isinstance(updates.get("buckets"), list):
-                meta["buckets"] = [str(b) for b in updates["buckets"]]
-            rename = updates.get("rename_bucket")
-            if isinstance(rename, dict) and rename.get("from") and rename.get("to"):
-                old_b, new_b = str(rename["from"]), str(rename["to"])
-                for p in proj_dir.glob("*.md"):
-                    if not is_task_file(p.name):
-                        continue
-                    parsed = parse_frontmatter(p.read_text(encoding="utf-8"))
-                    t = read_task_file(p, parts[2], parsed)
-                    if t["status"] == old_b:
-                        t["status"] = new_b
-                        write_task_file(p, t, parsed[0])
-            atomic_write(index_path, dump_frontmatter(meta, body))
-            self._send_json(HTTPStatus.OK, {"id": parts[2], "buckets": meta.get("buckets", [])})
-            return
-        if len(parts) == 5 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
-            task_path = self.vault_dir / parts[2] / f"{parts[4]}.md"
-            if not task_path.is_file():
-                self._not_found("Task not found")
-                return
-            parsed = parse_frontmatter(task_path.read_text(encoding="utf-8"))
-            existing_meta = parsed[0]
-            current = read_task_file(task_path, parts[2], parsed)
-            updates = self._read_json()
-            for key in (
-                "title",
-                "status",
-                "position",
-                "tags",
-                "due_date",
-                "planned_date",
-                "priority",
-                "color",
-                "body",
-            ):
-                if key in updates:
-                    current[key] = updates[key]
-            target_proj = str(updates.get("project_id") or parts[2])
-            if target_proj != parts[2]:
-                target_dir = self.vault_dir / target_proj
-                if not target_dir.is_dir():
-                    self._not_found("Target project not found")
+        match self._parts():
+            case ["api", "projects", pid]:
+                proj_dir = self.vault_dir / pid
+                if not proj_dir.is_dir():
+                    self._not_found("Project not found")
                     return
-                target_buckets = list(DEFAULT_BUCKETS)
-                target_index = target_dir / "index.md"
-                if target_index.is_file():
-                    idx_meta, _ = parse_frontmatter(target_index.read_text(encoding="utf-8"))
-                    target_buckets = _extract_buckets(idx_meta)
-                if current["status"] not in target_buckets:
-                    current["status"] = target_buckets[0]
-                current["project_id"] = target_proj
-                write_task_file(target_dir / f"{parts[4]}.md", current, existing_meta)
-                task_path.unlink()
-            else:
-                write_task_file(task_path, current, existing_meta)
-            self._send_json(HTTPStatus.OK, current)
-            return
-        self._not_found()
+                updates = self._read_json()
+                index_path = proj_dir / "index.md"
+                meta: dict[str, Any] = {}
+                body = ""
+                if index_path.is_file():
+                    meta, body = parse_frontmatter(index_path.read_text(encoding="utf-8"))
+                if isinstance(updates.get("title"), str) and updates["title"].strip():
+                    meta["title"] = updates["title"].strip()
+                if "position" in updates:
+                    meta["position"] = float(updates["position"])
+                if isinstance(updates.get("buckets"), list):
+                    meta["buckets"] = [str(b) for b in updates["buckets"]]
+                rename = updates.get("rename_bucket")
+                if isinstance(rename, dict) and rename.get("from") and rename.get("to"):
+                    old_b, new_b = str(rename["from"]), str(rename["to"])
+                    for p in proj_dir.glob("*.md"):
+                        if not is_task_file(p.name):
+                            continue
+                        parsed = parse_frontmatter(p.read_text(encoding="utf-8"))
+                        t = read_task_file(p, pid, parsed)
+                        if t["status"] == old_b:
+                            t["status"] = new_b
+                            write_task_file(p, t, parsed[0])
+                atomic_write(index_path, dump_frontmatter(meta, body))
+                self._send_json(HTTPStatus.OK, {"id": pid, "buckets": meta.get("buckets", [])})
+            case ["api", "projects", pid, "tasks", tid]:
+                task_path = self.vault_dir / pid / f"{tid}.md"
+                if not task_path.is_file():
+                    self._not_found("Task not found")
+                    return
+                parsed = parse_frontmatter(task_path.read_text(encoding="utf-8"))
+                existing_meta = parsed[0]
+                current = read_task_file(task_path, pid, parsed)
+                updates = self._read_json()
+                for key in (
+                    "title",
+                    "status",
+                    "position",
+                    "tags",
+                    "due_date",
+                    "planned_date",
+                    "priority",
+                    "color",
+                    "body",
+                ):
+                    if key in updates:
+                        current[key] = updates[key]
+                target_proj = str(updates.get("project_id") or pid)
+                if target_proj != pid:
+                    target_dir = self.vault_dir / target_proj
+                    if not target_dir.is_dir():
+                        self._not_found("Target project not found")
+                        return
+                    target_buckets = list(DEFAULT_BUCKETS)
+                    target_index = target_dir / "index.md"
+                    if target_index.is_file():
+                        idx_meta, _ = parse_frontmatter(target_index.read_text(encoding="utf-8"))
+                        target_buckets = _extract_buckets(idx_meta)
+                    if current["status"] not in target_buckets:
+                        current["status"] = target_buckets[0]
+                    current["project_id"] = target_proj
+                    write_task_file(target_dir / f"{tid}.md", current, existing_meta)
+                    task_path.unlink()
+                else:
+                    write_task_file(task_path, current, existing_meta)
+                self._send_json(HTTPStatus.OK, current)
+            case _:
+                self._not_found()
 
     def do_DELETE(self) -> None:  # noqa: N802
-        parts = self._parts()
-        if len(parts) == 5 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
-            task_path = self.vault_dir / parts[2] / f"{parts[4]}.md"
-            if not task_path.is_file():
-                self._not_found("Task not found")
-                return
-            task_path.unlink()
-            self._send_json(HTTPStatus.NO_CONTENT, {})
-            return
-        self._not_found()
+        match self._parts():
+            case ["api", "projects", pid, "tasks", tid]:
+                task_path = self.vault_dir / pid / f"{tid}.md"
+                if not task_path.is_file():
+                    self._not_found("Task not found")
+                    return
+                task_path.unlink()
+                self._send_json(HTTPStatus.NO_CONTENT, {})
+            case _:
+                self._not_found()
 
 
 class QuietHTTPServer(ThreadingHTTPServer):
