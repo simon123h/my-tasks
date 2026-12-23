@@ -19,7 +19,7 @@ A minimal, local-first Kanban web UI for managing a Markdown task vault.
 
 ## Quick Start (Release Zip)
 
-Download `my-tasks-vX.Y.Z.zip` from GitHub Releases (includes pre-built `frontend/dist/` and vendored pure-Python `pyyaml`—no `npm` or `pip` required):
+Download `my-tasks-vX.Y.Z.zip` from GitHub Releases (includes pre-built `frontend/dist/` and vendored pure-Python `pyyaml`—no `npm` or `pip` required), or `my-tasks-vX.Y.Z-slim.zip` if `pyyaml` is already installed (e.g. Anaconda):
 
 ```bash
 unzip my-tasks-vX.Y.Z.zip
