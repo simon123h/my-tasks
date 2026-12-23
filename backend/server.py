@@ -293,6 +293,9 @@ class VaultHandler(BaseHTTPRequestHandler):
     def _parts(self) -> list[str]:
         return [unquote(p) for p in urlparse(self.path).path.strip("/").split("/") if p]
 
+    def _not_found(self, msg: str = "Not found") -> None:
+        self._send_json(HTTPStatus.NOT_FOUND, {"error": msg})
+
     def _read_json(self) -> dict[str, Any]:
         length = int(self.headers.get("Content-Length", "0"))
         if length == 0:
@@ -310,7 +313,7 @@ class VaultHandler(BaseHTTPRequestHandler):
         if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
             proj_dir = self.vault_dir / parts[2]
             if not proj_dir.is_dir():
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Project not found"})
+                self._not_found("Project not found")
                 return
             query = parse_qs(urlparse(self.path).query)
             excluded = {
@@ -347,7 +350,7 @@ class VaultHandler(BaseHTTPRequestHandler):
                 if not not_modified:
                     self.wfile.write(raw)
                 return
-        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+        self._not_found()
 
     def do_POST(self) -> None:  # noqa: N802
         parts = self._parts()
@@ -369,7 +372,7 @@ class VaultHandler(BaseHTTPRequestHandler):
         if len(parts) == 4 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
             proj_dir = self.vault_dir / parts[2]
             if not proj_dir.is_dir():
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Project not found"})
+                self._not_found("Project not found")
                 return
             payload = self._read_json()
             used_ids = {p.stem.lower() for p in self.vault_dir.glob("*/*.md")}
@@ -391,14 +394,14 @@ class VaultHandler(BaseHTTPRequestHandler):
             write_task_file(proj_dir / f"{task_id}.md", task)
             self._send_json(HTTPStatus.CREATED, task)
             return
-        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+        self._not_found()
 
     def do_PATCH(self) -> None:  # noqa: N802
         parts = self._parts()
         if len(parts) == 3 and parts[:2] == ["api", "projects"]:
             proj_dir = self.vault_dir / parts[2]
             if not proj_dir.is_dir():
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Project not found"})
+                self._not_found("Project not found")
                 return
             updates = self._read_json()
             index_path = proj_dir / "index.md"
@@ -429,7 +432,7 @@ class VaultHandler(BaseHTTPRequestHandler):
         if len(parts) == 5 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
             task_path = self.vault_dir / parts[2] / f"{parts[4]}.md"
             if not task_path.is_file():
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Task not found"})
+                self._not_found("Task not found")
                 return
             parsed = parse_frontmatter(task_path.read_text(encoding="utf-8"))
             existing_meta = parsed[0]
@@ -452,7 +455,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             if target_proj != parts[2]:
                 target_dir = self.vault_dir / target_proj
                 if not target_dir.is_dir():
-                    self._send_json(HTTPStatus.NOT_FOUND, {"error": "Target project not found"})
+                    self._not_found("Target project not found")
                     return
                 target_buckets = list(DEFAULT_BUCKETS)
                 target_index = target_dir / "index.md"
@@ -468,19 +471,19 @@ class VaultHandler(BaseHTTPRequestHandler):
                 write_task_file(task_path, current, existing_meta)
             self._send_json(HTTPStatus.OK, current)
             return
-        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+        self._not_found()
 
     def do_DELETE(self) -> None:  # noqa: N802
         parts = self._parts()
         if len(parts) == 5 and parts[:2] == ["api", "projects"] and parts[3] == "tasks":
             task_path = self.vault_dir / parts[2] / f"{parts[4]}.md"
             if not task_path.is_file():
-                self._send_json(HTTPStatus.NOT_FOUND, {"error": "Task not found"})
+                self._not_found("Task not found")
                 return
             task_path.unlink()
             self._send_json(HTTPStatus.NO_CONTENT, {})
             return
-        self._send_json(HTTPStatus.NOT_FOUND, {"error": "Not found"})
+        self._not_found()
 
 
 class QuietHTTPServer(ThreadingHTTPServer):
