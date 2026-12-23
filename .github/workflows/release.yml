@@ -27,7 +27,6 @@ jobs:
           pip install --no-binary :all: --no-build-isolation --target release/my-tasks/backend "pyyaml>=6.0.5"
           rm -rf release/my-tasks/backend/_yaml release/my-tasks/backend/yaml/_yaml* release/my-tasks/backend/*/__pycache__
           cp -r frontend/dist release/my-tasks/frontend/dist
-          cp README.md release/my-tasks/
           (cd release && zip -r "../my-tasks-${{ github.ref_name }}.zip" my-tasks)
       - name: Generate release notes
         run: |
