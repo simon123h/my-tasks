@@ -1,13 +1,7 @@
 <script setup lang="ts">
-import { onKeyStroke } from "../composables/useEvent";
-import { X } from "@lucide/vue";
+import BaseModal from "./BaseModal.vue";
 
 const emit = defineEmits<{ (e: "close"): void }>();
-
-onKeyStroke("Escape", (e) => {
-  e.preventDefault();
-  emit("close");
-});
 
 const GROUPS = [
   {
@@ -43,31 +37,20 @@ const GROUPS = [
 </script>
 
 <template>
-  <div class="backdrop" @click.self="emit('close')">
-    <div class="modal">
-      <header class="modal-header">
-        <h3>Keyboard Shortcuts</h3>
-        <button type="button" class="icon-btn" title="Close" @click="emit('close')">
-          <X :size="18" />
-        </button>
-      </header>
-      <div class="groups">
-        <section v-for="g in GROUPS" :key="g.title" class="group">
-          <h4>{{ g.title }}</h4>
-          <div v-for="[key, desc] in g.items" :key="key" class="row">
-            <span>{{ desc }}</span>
-            <kbd>{{ key }}</kbd>
-          </div>
-        </section>
-      </div>
+  <BaseModal title="Keyboard Shortcuts" width="min(420px, 92vw)" @close="emit('close')">
+    <div class="groups">
+      <section v-for="g in GROUPS" :key="g.title" class="group">
+        <h4>{{ g.title }}</h4>
+        <div v-for="[key, desc] in g.items" :key="key" class="row">
+          <span>{{ desc }}</span>
+          <kbd>{{ key }}</kbd>
+        </div>
+      </section>
     </div>
-  </div>
+  </BaseModal>
 </template>
 
 <style scoped>
-.modal {
-  width: min(420px, 92vw);
-}
 .groups {
   display: flex;
   flex-direction: column;

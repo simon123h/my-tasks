@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onKeyStroke } from "../composables/useEvent";
-import { X } from "@lucide/vue";
+import BaseModal from "./BaseModal.vue";
 
 const props = defineProps<{
   title: string;
@@ -28,41 +28,20 @@ onKeyStroke(["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"], (e) => {
     pick(match.id);
   }
 });
-
-onKeyStroke("Escape", (e) => {
-  e.preventDefault();
-  emit("close");
-});
 </script>
 
 <template>
-  <div class="backdrop" @click.self="emit('close')">
-    <div class="modal">
-      <header class="modal-header">
-        <h3>{{ title }}</h3>
-        <button type="button" class="icon-btn" title="Close" @click="emit('close')">
-          <X :size="18" />
-        </button>
-      </header>
-      <div class="pick-list">
-        <button v-for="(item, idx) in items" :key="item.id" type="button" class="pick-item" @click="pick(item.id)">
-          <span class="label">{{ item.label }}</span>
-          <kbd v-if="getShortcut(item, idx)">{{ getShortcut(item, idx) }}</kbd>
-        </button>
-      </div>
+  <BaseModal :title="title" width="min(320px, 92vw)" compact @close="emit('close')">
+    <div class="pick-list">
+      <button v-for="(item, idx) in items" :key="item.id" type="button" class="pick-item" @click="pick(item.id)">
+        <span class="label">{{ item.label }}</span>
+        <kbd v-if="getShortcut(item, idx)">{{ getShortcut(item, idx) }}</kbd>
+      </button>
     </div>
-  </div>
+  </BaseModal>
 </template>
 
 <style scoped>
-.modal {
-  width: min(320px, 92vw);
-  padding: 1.1rem;
-  gap: 0.75rem;
-}
-.modal-header h3 {
-  font-size: 0.95rem;
-}
 .pick-list {
   display: flex;
   flex-direction: column;

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
-import { X } from "@lucide/vue";
 import { t } from "../stores/i18n";
+import BaseModal from "./BaseModal.vue";
 
 const props = defineProps<{
   title: string;
@@ -31,31 +31,19 @@ function onSubmit() {
 </script>
 
 <template>
-  <div class="backdrop" @click.self="emit('close')">
-    <form class="modal" @submit.prevent="onSubmit">
-      <header class="modal-header">
-        <h3>{{ title }}</h3>
-        <button type="button" class="icon-btn" title="Close" @click="emit('close')">
-          <X :size="18" />
-        </button>
-      </header>
+  <BaseModal :title="title" width="min(380px, 92vw)" as-form @close="emit('close')" @submit="onSubmit">
+    <input ref="inputRef" v-model="value" type="text" :placeholder="placeholder ?? ''" />
 
-      <input ref="inputRef" v-model="value" type="text" :placeholder="placeholder ?? ''" @keydown.esc="emit('close')" />
-
-      <footer class="modal-footer">
-        <button type="button" class="btn-secondary" @click="emit('close')">
-          {{ t.cancel }}
-        </button>
-        <button type="submit" class="btn-primary">{{ t.save }}</button>
-      </footer>
-    </form>
-  </div>
+    <footer class="modal-footer">
+      <button type="button" class="btn-secondary" @click="emit('close')">
+        {{ t.cancel }}
+      </button>
+      <button type="submit" class="btn-primary">{{ t.save }}</button>
+    </footer>
+  </BaseModal>
 </template>
 
 <style scoped>
-.modal {
-  width: min(380px, 92vw);
-}
 .modal-footer {
   justify-content: flex-end;
   gap: 0.5rem;

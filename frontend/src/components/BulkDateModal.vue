@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { onMounted, ref } from "vue";
 import { onKeyStroke } from "../composables/useEvent";
-import { X } from "@lucide/vue";
 import { dateIso as addDays } from "../utils/dates";
+import BaseModal from "./BaseModal.vue";
 
 defineProps<{
   title: string;
@@ -18,11 +18,6 @@ const inputRef = ref<HTMLInputElement | null>(null);
 
 onMounted(() => {
   inputRef.value?.focus();
-});
-
-onKeyStroke("Escape", (e) => {
-  e.preventDefault();
-  emit("close");
 });
 
 onKeyStroke(["t", "m", "w", "c"], (e) => {
@@ -41,39 +36,22 @@ function pick(date: string | null) {
 </script>
 
 <template>
-  <div class="backdrop" @click.self="emit('close')">
-    <div class="modal">
-      <header class="modal-header">
-        <h3>{{ title }}</h3>
-        <button type="button" class="icon-btn" title="Close" @click="emit('close')">
-          <X :size="18" />
-        </button>
-      </header>
-
-      <div class="presets">
-        <button type="button" class="preset-btn" title="Today (t)" @click="pick(addDays(0))">Today <kbd>t</kbd></button>
-        <button type="button" class="preset-btn" title="Tomorrow (m)" @click="pick(addDays(1))">Tomorrow <kbd>m</kbd></button>
-        <button type="button" class="preset-btn" title="+7 days (w)" @click="pick(addDays(7))">+7 days <kbd>w</kbd></button>
-        <button type="button" class="preset-btn clear" title="Clear (c)" @click="pick(null)">Clear <kbd>c</kbd></button>
-      </div>
-
-      <form class="date-row" @submit.prevent="customDate && pick(customDate)">
-        <input ref="inputRef" v-model="customDate" type="date" />
-        <button type="submit" class="btn-primary">Apply</button>
-      </form>
+  <BaseModal :title="title" width="min(340px, 92vw)" compact @close="emit('close')">
+    <div class="presets">
+      <button type="button" class="preset-btn" title="Today (t)" @click="pick(addDays(0))">Today <kbd>t</kbd></button>
+      <button type="button" class="preset-btn" title="Tomorrow (m)" @click="pick(addDays(1))">Tomorrow <kbd>m</kbd></button>
+      <button type="button" class="preset-btn" title="+7 days (w)" @click="pick(addDays(7))">+7 days <kbd>w</kbd></button>
+      <button type="button" class="preset-btn clear" title="Clear (c)" @click="pick(null)">Clear <kbd>c</kbd></button>
     </div>
-  </div>
+
+    <form class="date-row" @submit.prevent="customDate && pick(customDate)">
+      <input ref="inputRef" v-model="customDate" type="date" />
+      <button type="submit" class="btn-primary">Apply</button>
+    </form>
+  </BaseModal>
 </template>
 
 <style scoped>
-.modal {
-  width: min(340px, 92vw);
-  padding: 1.1rem;
-  gap: 0.85rem;
-}
-.modal-header h3 {
-  font-size: 0.95rem;
-}
 .presets {
   display: grid;
   grid-template-columns: repeat(2, 1fr);

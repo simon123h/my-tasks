@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { X } from "@lucide/vue";
 import type { Task } from "../stores/vault";
+import BaseModal from "./BaseModal.vue";
 
 const props = defineProps<{
   selectedTasks: Task[];
@@ -40,40 +41,28 @@ function submitAdd() {
 </script>
 
 <template>
-  <div class="backdrop" @click.self="emit('close')">
-    <div class="modal" @keydown.esc="emit('close')">
-      <header class="modal-header">
-        <h3>Bulk Edit Tags ({{ selectedTasks.length }} tasks)</h3>
-        <button type="button" class="icon-btn" title="Close" @click="emit('close')">
-          <X :size="18" />
+  <BaseModal :title="`Bulk Edit Tags (${selectedTasks.length} tasks)`" width="min(420px, 92vw)" @close="emit('close')">
+    <div v-if="selectedTags.length" class="tag-pills">
+      <span v-for="tag in selectedTags" :key="tag" class="pill">
+        #{{ tag }}
+        <button type="button" title="Remove from selected" @click="emit('remove-tag', tag)">
+          <X :size="12" />
         </button>
-      </header>
-
-      <div v-if="selectedTags.length" class="tag-pills">
-        <span v-for="tag in selectedTags" :key="tag" class="pill">
-          #{{ tag }}
-          <button type="button" title="Remove from selected" @click="emit('remove-tag', tag)">
-            <X :size="12" />
-          </button>
-        </span>
-      </div>
-      <div v-else class="empty">No tags on selected tasks.</div>
-
-      <form class="add-row" @submit.prevent="submitAdd">
-        <input ref="inputRef" v-model="tagInput" list="bulk-tag-suggestions" type="text" placeholder="Add tag..." />
-        <datalist id="bulk-tag-suggestions">
-          <option v-for="t in suggestedTags" :key="t" :value="t" />
-        </datalist>
-        <button type="submit" class="btn-primary">Add</button>
-      </form>
+      </span>
     </div>
-  </div>
+    <div v-else class="empty">No tags on selected tasks.</div>
+
+    <form class="add-row" @submit.prevent="submitAdd">
+      <input ref="inputRef" v-model="tagInput" list="bulk-tag-suggestions" type="text" placeholder="Add tag..." />
+      <datalist id="bulk-tag-suggestions">
+        <option v-for="t in suggestedTags" :key="t" :value="t" />
+      </datalist>
+      <button type="submit" class="btn-primary">Add</button>
+    </form>
+  </BaseModal>
 </template>
 
 <style scoped>
-.modal {
-  width: min(420px, 92vw);
-}
 .tag-pills {
   display: flex;
   flex-wrap: wrap;
