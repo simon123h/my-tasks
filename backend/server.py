@@ -326,8 +326,7 @@ class VaultHandler(BaseHTTPRequestHandler):
                 self.send_response(HTTPStatus.OK)
                 self.send_header("Content-Type", mime or "application/octet-stream")
                 self.send_header("Content-Length", str(len(raw)))
-                if target.name == "index.html":
-                    self.send_header("Cache-Control", "no-store")
+                self.send_header("Cache-Control", "no-store")
                 self.end_headers()
                 self.wfile.write(raw)
                 return

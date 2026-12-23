@@ -38,6 +38,9 @@ export default defineConfig({
     rollupOptions: {
       output: {
         minifyInternalExports: false,
+        entryFileNames: "assets/[name].js",
+        chunkFileNames: "assets/[name].js",
+        assetFileNames: "assets/[name][extname]",
         manualChunks(id) {
           if (id.includes("node_modules")) {
             return "vendor";

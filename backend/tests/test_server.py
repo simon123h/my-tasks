@@ -163,10 +163,10 @@ def test_static_serving_and_no_store(tmp_path: Path) -> None:
             assert resp.headers.get("Cache-Control") == "no-store"
             assert resp.read() == b"<html>app</html>"
 
-        # Static hashed assets do not get no-store
+        # Static assets also get no-store since filenames are unhashed
         with urlopen(f"{base}/assets/app.js") as resp:
             assert resp.status == 200
-            assert resp.headers.get("Cache-Control") is None
+            assert resp.headers.get("Cache-Control") == "no-store"
             assert resp.read() == b"console.log('ok');"
     finally:
         srv.shutdown()
