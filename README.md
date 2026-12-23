@@ -24,7 +24,7 @@ Download `my-tasks-vX.Y.Z.zip` from GitHub Releases (includes pre-built `fronten
 ```bash
 unzip my-tasks-vX.Y.Z.zip
 cd my-tasks
-python3 backend/server.py --vault /path/to/your/vault
+python3 server.py --vault /path/to/your/vault
 ```
 
 Open `http://127.0.0.1:8080` in your browser.

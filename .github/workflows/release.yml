@@ -22,12 +22,12 @@ jobs:
       - run: npm --prefix frontend run build
       - name: Package release zips
         run: |
-          mkdir -p release/my-tasks/backend release/my-tasks/frontend
-          cp backend/server.py release/my-tasks/backend/
-          cp -r frontend/dist release/my-tasks/frontend/dist
+          mkdir -p release/my-tasks
+          cp backend/server.py release/my-tasks/
+          cp -r frontend/dist release/my-tasks/static
           (cd release && zip -r "../my-tasks-${{ github.ref_name }}-slim.zip" my-tasks)
-          pip install --no-binary :all: --no-build-isolation --target release/my-tasks/backend "pyyaml>=6.0.5"
-          rm -rf release/my-tasks/backend/_yaml release/my-tasks/backend/yaml/_yaml* release/my-tasks/backend/*/__pycache__
+          pip install --no-binary :all: --no-build-isolation --target release/my-tasks "pyyaml>=6.0.5"
+          rm -rf release/my-tasks/_yaml release/my-tasks/yaml/_yaml* release/my-tasks/*/__pycache__
           (cd release && zip -r "../my-tasks-${{ github.ref_name }}.zip" my-tasks)
       - name: Generate release notes
         run: |
