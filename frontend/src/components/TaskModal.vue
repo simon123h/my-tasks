@@ -4,6 +4,7 @@ import { Archive, Check, Trash2 } from "@lucide/vue";
 import { t } from "../stores/i18n";
 import type { Task } from "../stores/vault";
 import { parseQuickAdd } from "../utils/quickAdd";
+import { TASK_COLORS } from "../utils/colors";
 
 const props = defineProps<{
   task: Task | null;
@@ -16,17 +17,6 @@ const emit = defineEmits<{
   (e: "save", updates: Partial<Task>): void;
   (e: "delete"): void;
 }>();
-
-const COLORS = [
-  { id: "", label: "None", hex: "transparent" },
-  { id: "red", label: "Red", hex: "#ef4444" },
-  { id: "orange", label: "Orange", hex: "#f97316" },
-  { id: "yellow", label: "Yellow", hex: "#eab308" },
-  { id: "green", label: "Green", hex: "#22c55e" },
-  { id: "blue", label: "Blue", hex: "#3b82f6" },
-  { id: "purple", label: "Purple", hex: "#a855f7" },
-  { id: "pink", label: "Pink", hex: "#ec4899" },
-];
 
 const titleInputRef = ref<HTMLInputElement | null>(null);
 const title = ref(props.task?.title ?? "");
@@ -217,7 +207,7 @@ function submit() {
         {{ t.color }}
         <div class="color-row">
           <button
-            v-for="c in COLORS"
+            v-for="c in TASK_COLORS"
             :key="c.id || 'none'"
             type="button"
             class="color-dot"

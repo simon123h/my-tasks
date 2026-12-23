@@ -1,22 +1,12 @@
 <script setup lang="ts">
 import { onKeyStroke } from "../composables/useEvent";
 import { X } from "@lucide/vue";
+import { TASK_COLORS } from "../utils/colors";
 
 const emit = defineEmits<{
   (e: "close"): void;
   (e: "select", color: string | null): void;
 }>();
-
-const COLORS = [
-  { key: "0", id: null, label: "None", hex: "transparent" },
-  { key: "1", id: "red", label: "Red", hex: "#ef4444" },
-  { key: "2", id: "orange", label: "Orange", hex: "#f97316" },
-  { key: "3", id: "yellow", label: "Yellow", hex: "#eab308" },
-  { key: "4", id: "green", label: "Green", hex: "#22c55e" },
-  { key: "5", id: "blue", label: "Blue", hex: "#3b82f6" },
-  { key: "6", id: "purple", label: "Purple", hex: "#a855f7" },
-  { key: "7", id: "pink", label: "Pink", hex: "#ec4899" },
-];
 
 function pick(color: string | null) {
   emit("select", color);
@@ -25,8 +15,8 @@ function pick(color: string | null) {
 
 onKeyStroke(["0", "1", "2", "3", "4", "5", "6", "7"], (e) => {
   e.preventDefault();
-  const found = COLORS.find((c) => c.key === e.key);
-  if (found) pick(found.id);
+  const found = TASK_COLORS.find((c) => c.key === e.key);
+  if (found) pick(found.id || null);
 });
 
 onKeyStroke("Escape", (e) => {
@@ -45,7 +35,7 @@ onKeyStroke("Escape", (e) => {
         </button>
       </header>
       <div class="color-list">
-        <button v-for="c in COLORS" :key="c.key" type="button" class="color-item" @click="pick(c.id)">
+        <button v-for="c in TASK_COLORS" :key="c.key" type="button" class="color-item" @click="pick(c.id || null)">
           <span class="dot" :class="{ none: !c.id }" :style="c.id ? { background: c.hex } : undefined" />
           <span class="label">{{ c.label }}</span>
           <kbd>{{ c.key }}</kbd>
