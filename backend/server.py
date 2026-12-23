@@ -312,8 +312,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             case ["api", "projects", pid, "tasks"]:
                 proj_dir = self.vault_dir / pid
                 if not proj_dir.is_dir():
-                    self._not_found("Project not found")
-                    return
+                    return self._not_found("Project not found")
                 query = parse_qs(urlparse(self.path).query)
                 excluded = {
                     s.strip().lower() for s in query.get("exclude", [""])[0].split(",") if s.strip()
@@ -329,8 +328,7 @@ class VaultHandler(BaseHTTPRequestHandler):
                 if not target.is_file() or self.static_dir.resolve() not in target.parents:
                     target = self.static_dir / "index.html"
                 if not target.is_file():
-                    self._not_found()
-                    return
+                    return self._not_found()
                 mime, _ = mimetypes.guess_type(str(target))
                 raw = target.read_bytes()
                 etag = (
@@ -373,8 +371,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             case ["api", "projects", pid, "tasks"]:
                 proj_dir = self.vault_dir / pid
                 if not proj_dir.is_dir():
-                    self._not_found("Project not found")
-                    return
+                    return self._not_found("Project not found")
                 payload = self._read_json()
                 used_ids = {p.stem.lower() for p in self.vault_dir.glob("*/*.md")}
                 title = str(payload.get("title") or "Untitled Task").strip() or "Untitled Task"
@@ -402,8 +399,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             case ["api", "projects", pid]:
                 proj_dir = self.vault_dir / pid
                 if not proj_dir.is_dir():
-                    self._not_found("Project not found")
-                    return
+                    return self._not_found("Project not found")
                 updates = self._read_json()
                 index_path = proj_dir / "index.md"
                 meta: dict[str, Any] = {}
@@ -432,8 +428,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             case ["api", "projects", pid, "tasks", tid]:
                 task_path = self.vault_dir / pid / f"{tid}.md"
                 if not task_path.is_file():
-                    self._not_found("Task not found")
-                    return
+                    return self._not_found("Task not found")
                 parsed = parse_frontmatter(task_path.read_text(encoding="utf-8"))
                 existing_meta = parsed[0]
                 current = read_task_file(task_path, pid, parsed)
@@ -455,8 +450,7 @@ class VaultHandler(BaseHTTPRequestHandler):
                 if target_proj != pid:
                     target_dir = self.vault_dir / target_proj
                     if not target_dir.is_dir():
-                        self._not_found("Target project not found")
-                        return
+                        return self._not_found("Target project not found")
                     target_buckets = list(DEFAULT_BUCKETS)
                     target_index = target_dir / "index.md"
                     if target_index.is_file():
@@ -478,8 +472,7 @@ class VaultHandler(BaseHTTPRequestHandler):
             case ["api", "projects", pid, "tasks", tid]:
                 task_path = self.vault_dir / pid / f"{tid}.md"
                 if not task_path.is_file():
-                    self._not_found("Task not found")
-                    return
+                    return self._not_found("Task not found")
                 task_path.unlink()
                 self._send_json(HTTPStatus.NO_CONTENT, {})
             case _:
