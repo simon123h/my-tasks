@@ -56,26 +56,8 @@ function onSubmit() {
 .modal {
   width: min(380px, 92vw);
 }
-input {
-  font-family: inherit;
-  font-size: 0.92rem;
-  border: 1px solid var(--theme-border);
-  background: var(--theme-bg-base);
-  color: var(--theme-text-input);
-  border-radius: 6px;
-  padding: 0.45rem 0.6rem;
-}
 .modal-footer {
-  display: flex;
   justify-content: flex-end;
   gap: 0.5rem;
-}
-button {
-  border-radius: 6px;
-  padding: 0.42rem 0.85rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  border: 1px solid transparent;
 }
 </style>

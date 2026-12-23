@@ -89,46 +89,17 @@ function submit() {
 .modal {
   width: min(380px, 92vw);
 }
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.8rem;
-  color: var(--theme-text-muted);
-  font-weight: 500;
-}
-input {
-  font-family: inherit;
-  font-size: 0.92rem;
-  border: 1px solid var(--theme-border);
-  background: var(--theme-bg-base);
-  color: var(--theme-text-input);
-  border-radius: 6px;
-  padding: 0.45rem 0.6rem;
-}
-.modal-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-.actions {
-  display: flex;
-  gap: 0.5rem;
-}
-button {
-  border-radius: 6px;
-  padding: 0.42rem 0.85rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
-  border: 1px solid transparent;
-}
 .grid-row {
   display: flex;
   gap: 0.4rem;
 }
 .grid-btn {
   flex: 1;
+  border-radius: 6px;
+  padding: 0.42rem 0.85rem;
+  font-size: 0.85rem;
+  font-weight: 500;
+  cursor: pointer;
   background: var(--theme-bg-column);
   color: var(--theme-text-main);
   border: 1px solid var(--theme-border);

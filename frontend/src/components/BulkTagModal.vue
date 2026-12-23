@@ -107,20 +107,5 @@ function submitAdd() {
 }
 .add-row input {
   flex: 1;
-  font-family: inherit;
-  font-size: 0.9rem;
-  border: 1px solid var(--theme-border);
-  background: var(--theme-bg-base);
-  color: var(--theme-text-input);
-  border-radius: 6px;
-  padding: 0.4rem 0.55rem;
-}
-.btn-primary {
-  border: none;
-  border-radius: 6px;
-  padding: 0.4rem 0.85rem;
-  font-size: 0.85rem;
-  font-weight: 500;
-  cursor: pointer;
 }
 </style>

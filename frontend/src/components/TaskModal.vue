@@ -345,48 +345,13 @@ function submit() {
   grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
   gap: 0.6rem;
 }
-label {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  font-size: 0.8rem;
-  color: var(--theme-text-muted);
-  font-weight: 500;
-}
-input,
-select,
-textarea {
-  box-sizing: border-box;
-  font-family: inherit;
-  font-size: 0.88rem;
-  border: 1px solid var(--theme-border);
-  background: var(--theme-bg-base);
-  color: var(--theme-text-input);
-  border-radius: 6px;
-  padding: 0.4rem 0.55rem;
-}
 textarea {
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
   resize: both;
   min-width: 100%;
 }
 .modal-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
   padding-top: 0.4rem;
-}
-.actions {
-  display: flex;
-  gap: 0.5rem;
-}
-button {
-  border-radius: 6px;
-  padding: 0.45rem 0.85rem;
-  font-size: 0.88rem;
-  font-weight: 500;
-  cursor: pointer;
-  border: 1px solid transparent;
 }
 .btn-secondary {
   display: inline-flex;
