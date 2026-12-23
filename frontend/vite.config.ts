@@ -19,7 +19,7 @@ function minifyVendor(): Plugin {
     name: "minify-vendor",
     async renderChunk(code, chunk) {
       if (chunk.name !== "vendor") return null;
-      const res = await transform(code, { minify: true });
+      const res = await transform(code, { minifyIdentifiers: false, minifySyntax: true });
       return { code: res.code, map: null };
     },
   };
