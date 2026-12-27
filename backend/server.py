@@ -138,7 +138,7 @@ def _merge_buckets(
         for b in (existing_raw if isinstance(existing_raw, list) else [])
         if isinstance(b, dict) and b.get("name")
     }
-    if rename and rename[0] in by_name:
+    if rename and rename[0] in by_name and rename[1] not in by_name:
         by_name[rename[1]] = {**by_name[rename[0]], "name": rename[1]}
     return [dict(by_name[str(b)]) if str(b) in by_name else str(b) for b in requested]
 
@@ -437,10 +437,13 @@ class VaultHandler(BaseHTTPRequestHandler):
                         if t["status"] == old_b:
                             t["status"] = new_b
                             write_task_file(p, t, parsed[0])
-                if isinstance(updates.get("buckets"), list):
-                    meta["buckets"] = _merge_buckets(
-                        meta.get("buckets"), updates["buckets"], rename_pair
-                    )
+                requested = updates.get("buckets")
+                if isinstance(requested, list):
+                    meta["buckets"] = _merge_buckets(meta.get("buckets"), requested, rename_pair)
+                elif rename_pair:
+                    old_b, new_b = rename_pair
+                    renamed = [new_b if b == old_b else b for b in _extract_buckets(meta)]
+                    meta["buckets"] = _merge_buckets(meta.get("buckets"), renamed, rename_pair)
                 atomic_write(index_path, dump_frontmatter(meta, body))
                 self._send_json(HTTPStatus.OK, {"id": pid, "buckets": _extract_buckets(meta)})
             case ["api", "projects", pid, "tasks", tid]:

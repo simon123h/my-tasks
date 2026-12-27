@@ -249,6 +249,31 @@ def test_patch_project_preserves_index_metadata(tmp_path: Path) -> None:
             "done_clean_period": "30d",
         }
         assert notes.strip() == "Project notes."
+
+        # Standalone rename_bucket without `buckets` updates index.md and keeps metadata
+        status, body = _req(
+            f"{base}/api/projects/rich",
+            "PATCH",
+            {"rename_bucket": {"from": "backlog", "to": "inbox"}},
+        )
+        assert status == 200 and body == {"id": "rich", "buckets": ["inbox", "done"]}
+        meta, _ = parse_frontmatter(index_path.read_text(encoding="utf-8"))
+        assert meta["buckets"][0]["name"] == "inbox"
+        assert meta["buckets"][0]["color"] == "blue"
+
+        # Renaming onto an existing bucket does not overwrite the target bucket's metadata
+        status, body = _req(
+            f"{base}/api/projects/rich",
+            "PATCH",
+            {"buckets": ["inbox", "done"], "rename_bucket": {"from": "inbox", "to": "done"}},
+        )
+        assert status == 200 and body == {"id": "rich", "buckets": ["inbox", "done"]}
+        meta, _ = parse_frontmatter(index_path.read_text(encoding="utf-8"))
+        assert meta["buckets"][1] == {
+            "name": "done",
+            "title": "Done",
+            "done_clean_period": "30d",
+        }
     finally:
         srv.shutdown()
         srv.server_close()
