@@ -133,23 +133,14 @@ def _merge_buckets(
     rename: tuple[str, str] | None = None,
 ) -> list[Any]:
     """Update bucket order/names while preserving rich dict metadata from Jotter index.md."""
-    existing_by_name: dict[str, Any] = {}
-    if isinstance(existing_raw, list):
-        for item in existing_raw:
-            if isinstance(item, dict) and item.get("name"):
-                existing_by_name[str(item["name"])] = dict(item)
-    merged: list[Any] = []
-    for item in requested:
-        name = str(item)
-        if rename and name == rename[1] and rename[0] in existing_by_name:
-            entry = dict(existing_by_name[rename[0]])
-            entry["name"] = rename[1]
-            merged.append(entry)
-        elif name in existing_by_name:
-            merged.append(dict(existing_by_name[name]))
-        else:
-            merged.append(name)
-    return merged
+    by_name = {
+        str(b["name"]): b
+        for b in (existing_raw if isinstance(existing_raw, list) else [])
+        if isinstance(b, dict) and b.get("name")
+    }
+    if rename and rename[0] in by_name:
+        by_name[rename[1]] = {**by_name[rename[0]], "name": rename[1]}
+    return [dict(by_name[str(b)]) if str(b) in by_name else str(b) for b in requested]
 
 
 def list_projects(vault_dir: Path) -> list[dict[str, Any]]:
