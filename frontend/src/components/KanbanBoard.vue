@@ -318,10 +318,10 @@ function onDrop(targetBucket: string) {
         </div>
         <div class="column-actions">
           <span class="count">{{ tasks.filter((t) => t.status === col.name).length }}</span>
-          <button class="col-menu" title="Add task to column" @click="emit('add-task', col.name)">
+          <button class="col-menu" :title="t.addTaskToColumn" @click="emit('add-task', col.name)">
             <Plus :size="14" />
           </button>
-          <button class="col-menu" title="Column options" @click="menuBucket = col.name">
+          <button class="col-menu" :title="t.columnOptions" @click="menuBucket = col.name">
             <MoreVertical :size="14" />
           </button>
         </div>
@@ -383,8 +383,8 @@ function onDrop(targetBucket: string) {
           <component :is="store.showArchive ? EyeOff : Eye" :size="14" />
           {{ store.showArchive ? t.hideArchive : t.showArchive }}
         </button>
-        <label class="horizon-row" title="Hide tasks planned further away than N days (0 = off)">
-          <span>Horizon (d)</span>
+        <label class="horizon-row" :title="t.horizonTitle">
+          <span>{{ t.horizonLabel }}</span>
           <input type="number" min="0" :value="horizonDays" @input="setHorizon(($event.target as HTMLInputElement).value)" />
         </label>
       </div>

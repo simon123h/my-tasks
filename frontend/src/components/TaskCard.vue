@@ -2,6 +2,7 @@
 import { computed } from "vue";
 import { AlarmClock, CalendarDays, Check, CheckSquare, ExternalLink, Flag, Repeat } from "@lucide/vue";
 import type { Task } from "../stores/vault";
+import { t } from "../stores/i18n";
 import { dateIso } from "../utils/dates";
 
 const props = defineProps<{
@@ -172,7 +173,7 @@ const checklistStats = computed(() => {
       <a v-if="firstLink" :href="firstLink.url" target="_blank" rel="noopener" class="meta-pill link-pill" @click.stop>
         <ExternalLink :size="11" /> {{ firstLink.host }}
       </a>
-      <span v-for="tag in task.tags" :key="tag" class="tag" title="Filter by tag" @click.stop="emit('filter', `#${tag}`)">
+      <span v-for="tag in task.tags" :key="tag" class="tag" :title="t.filterByTag" @click.stop="emit('filter', `#${tag}`)">
         #{{ tag }}
       </span>
     </div>

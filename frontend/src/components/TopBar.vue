@@ -24,7 +24,7 @@ defineExpose({ focusSearch: () => searchInputRef.value?.focus() });
 <template>
   <header class="topbar">
     <div class="topbar-left">
-      <button class="menu-btn" title="Toggle sidebar" @click="emit('toggle-sidebar')">
+      <button class="menu-btn" :title="t.toggleSidebar" @click="emit('toggle-sidebar')">
         <Menu :size="18" />
       </button>
       <h2>{{ projectTitle }}</h2>
@@ -81,7 +81,7 @@ defineExpose({ focusSearch: () => searchInputRef.value?.focus() });
         {{ t.review7d }}
       </button>
       <button class="add-task-btn" title="Add task (q)" @click="emit('add-task')"><Plus :size="16" /> {{ t.addTask }}</button>
-      <button type="button" class="menu-btn" title="Keyboard shortcuts (?)" @click="emit('open-shortcuts')">
+      <button type="button" class="menu-btn" :title="`${t.keyboardShortcuts} (?)`" @click="emit('open-shortcuts')">
         <HelpCircle :size="17" />
       </button>
     </div>

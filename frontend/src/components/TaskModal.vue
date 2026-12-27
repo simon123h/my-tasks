@@ -151,7 +151,7 @@ function submit() {
             :key="tok"
             type="button"
             class="token-pill"
-            title="Keep as plain text"
+            :title="t.keepAsPlainText"
             @click="ignoreToken(tok)"
           >
             {{ tok }} <span aria-hidden="true">×</span>
@@ -161,7 +161,7 @@ function submit() {
 
       <label class="full">
         Notes (Ctrl+Space to toggle checklist)
-        <textarea v-model="body" rows="12" placeholder="Notes..." @keydown.ctrl.space.prevent="toggleCurrentLine" />
+        <textarea v-model="body" rows="12" :placeholder="t.notesPlaceholder" @keydown.ctrl.space.prevent="toggleCurrentLine" />
       </label>
 
       <div class="add-checklist">

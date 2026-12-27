@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { X } from "@lucide/vue";
+import { t } from "../stores/i18n";
 import { onKeyStroke } from "../composables/useEvent";
 
 defineProps<{
@@ -31,7 +32,7 @@ onKeyStroke("Escape", (e) => {
     >
       <header class="modal-header">
         <h3>{{ title }}</h3>
-        <button type="button" class="icon-btn" title="Close" @click="emit('close')">
+        <button type="button" class="icon-btn" :title="t.close" @click="emit('close')">
           <X :size="18" />
         </button>
       </header>

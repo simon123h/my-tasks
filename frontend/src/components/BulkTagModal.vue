@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from "vue";
 import { X } from "@lucide/vue";
 import type { Task } from "../stores/vault";
+import { t } from "../stores/i18n";
 import BaseModal from "./BaseModal.vue";
 
 const props = defineProps<{
@@ -45,19 +46,19 @@ function submitAdd() {
     <div v-if="selectedTags.length" class="tag-pills">
       <span v-for="tag in selectedTags" :key="tag" class="pill">
         #{{ tag }}
-        <button type="button" title="Remove from selected" @click="emit('remove-tag', tag)">
+        <button type="button" :title="t.removeFromSelected" @click="emit('remove-tag', tag)">
           <X :size="12" />
         </button>
       </span>
     </div>
-    <div v-else class="empty">No tags on selected tasks.</div>
+    <div v-else class="empty">{{ t.noTagsOnSelected }}</div>
 
     <form class="add-row" @submit.prevent="submitAdd">
-      <input ref="inputRef" v-model="tagInput" list="bulk-tag-suggestions" type="text" placeholder="Add tag..." />
+      <input ref="inputRef" v-model="tagInput" list="bulk-tag-suggestions" type="text" :placeholder="t.addTagPlaceholder" />
       <datalist id="bulk-tag-suggestions">
         <option v-for="t in suggestedTags" :key="t" :value="t" />
       </datalist>
-      <button type="submit" class="btn-primary">Add</button>
+      <button type="submit" class="btn-primary">{{ t.add }}</button>
     </form>
   </BaseModal>
 </template>

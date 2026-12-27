@@ -25,37 +25,37 @@ const emit = defineEmits<{
   <div class="bulk-bar">
     <span class="bulk-count">{{ count }} {{ t.selected }}</span>
     <span class="bulk-divider" />
-    <button type="button" class="bulk-btn" title="Move to column (m)" @click="emit('open-column')">
+    <button type="button" class="bulk-btn" :title="t.moveToColumn" @click="emit('open-column')">
       <Columns3 :size="14" /> {{ t.column }} <kbd>m</kbd>
     </button>
-    <button type="button" class="bulk-btn" title="Move to project (Shift+P)" @click="emit('open-project')">
+    <button type="button" class="bulk-btn" :title="t.moveToProject" @click="emit('open-project')">
       <Folder :size="14" /> {{ t.project }} <kbd>⇧P</kbd>
     </button>
-    <button type="button" class="bulk-btn" title="Set priority (p)" @click="emit('open-priority')">
+    <button type="button" class="bulk-btn" :title="t.setPriority" @click="emit('open-priority')">
       <Flag :size="14" /> {{ t.priority }} <kbd>p</kbd>
     </button>
-    <button type="button" class="bulk-btn" title="Set due date (d)" @click="emit('open-due')">
+    <button type="button" class="bulk-btn" :title="t.setDueDate" @click="emit('open-due')">
       <AlarmClock :size="14" /> {{ t.due }} <kbd>d</kbd>
     </button>
-    <button type="button" class="bulk-btn" title="Set planned date (s)" @click="emit('open-plan')">
+    <button type="button" class="bulk-btn" :title="t.setPlannedDate" @click="emit('open-plan')">
       <CalendarDays :size="14" /> {{ t.plan }} <kbd>s</kbd>
     </button>
-    <button type="button" class="bulk-btn" title="Set color (c)" @click="emit('open-color')">
+    <button type="button" class="bulk-btn" :title="t.setColor" @click="emit('open-color')">
       <Palette :size="14" /> {{ t.color }} <kbd>c</kbd>
     </button>
-    <button type="button" class="bulk-btn" title="Edit tags (t)" @click="emit('open-tags')">
+    <button type="button" class="bulk-btn" :title="t.editTags" @click="emit('open-tags')">
       <Tag :size="14" /> {{ t.tag }} <kbd>t</kbd>
     </button>
-    <button type="button" class="bulk-btn primary" title="Mark done (Shift+V)" @click="emit('update', { status: 'done' })">
+    <button type="button" class="bulk-btn primary" :title="t.markDone" @click="emit('update', { status: 'done' })">
       <Check :size="14" /> {{ t.done }} <kbd>⇧V</kbd>
     </button>
-    <button type="button" class="bulk-btn" title="Archive (Shift+A)" @click="emit('update', { status: 'archive' })">
+    <button type="button" class="bulk-btn" :title="t.archiveAction" @click="emit('update', { status: 'archive' })">
       <Archive :size="14" /> {{ t.archive }} <kbd>⇧A</kbd>
     </button>
-    <button type="button" class="bulk-btn danger" title="Delete selected" @click="emit('delete')">
+    <button type="button" class="bulk-btn danger" :title="t.deleteSelected" @click="emit('delete')">
       <Trash2 :size="14" /> {{ t.delete }}
     </button>
-    <button type="button" class="bulk-clear" title="Clear selection (Esc)" @click="emit('clear')">
+    <button type="button" class="bulk-clear" :title="t.clearSelection" @click="emit('clear')">
       <X :size="15" />
     </button>
   </div>

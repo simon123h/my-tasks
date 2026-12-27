@@ -2,6 +2,7 @@
 import { onMounted, ref } from "vue";
 import { onKeyStroke } from "../composables/useEvent";
 import { dateIso as addDays } from "../utils/dates";
+import { t } from "../stores/i18n";
 import BaseModal from "./BaseModal.vue";
 
 defineProps<{
@@ -38,15 +39,15 @@ function pick(date: string | null) {
 <template>
   <BaseModal :title="title" width="min(340px, 92vw)" compact @close="emit('close')">
     <div class="presets">
-      <button type="button" class="preset-btn" title="Today (t)" @click="pick(addDays(0))">Today <kbd>t</kbd></button>
-      <button type="button" class="preset-btn" title="Tomorrow (m)" @click="pick(addDays(1))">Tomorrow <kbd>m</kbd></button>
+      <button type="button" class="preset-btn" :title="`${t.today} (t)`" @click="pick(addDays(0))">{{ t.today }} <kbd>t</kbd></button>
+      <button type="button" class="preset-btn" :title="`${t.tomorrow} (m)`" @click="pick(addDays(1))">{{ t.tomorrow }} <kbd>m</kbd></button>
       <button type="button" class="preset-btn" title="+7 days (w)" @click="pick(addDays(7))">+7 days <kbd>w</kbd></button>
-      <button type="button" class="preset-btn clear" title="Clear (c)" @click="pick(null)">Clear <kbd>c</kbd></button>
+      <button type="button" class="preset-btn clear" :title="`${t.clear} (c)`" @click="pick(null)">{{ t.clear }} <kbd>c</kbd></button>
     </div>
 
     <form class="date-row" @submit.prevent="customDate && pick(customDate)">
       <input ref="inputRef" v-model="customDate" type="date" />
-      <button type="submit" class="btn-primary">Apply</button>
+      <button type="submit" class="btn-primary">{{ t.apply }}</button>
     </form>
   </BaseModal>
 </template>

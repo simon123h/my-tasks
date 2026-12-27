@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import BaseModal from "./BaseModal.vue";
+import { t } from "../stores/i18n";
 
 const emit = defineEmits<{ (e: "close"): void }>();
 
@@ -37,7 +38,7 @@ const GROUPS = [
 </script>
 
 <template>
-  <BaseModal title="Keyboard Shortcuts" width="min(420px, 92vw)" @close="emit('close')">
+  <BaseModal :title="t.keyboardShortcuts" width="min(420px, 92vw)" @close="emit('close')">
     <div class="groups">
       <section v-for="g in GROUPS" :key="g.title" class="group">
         <h4>{{ g.title }}</h4>

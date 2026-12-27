@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { onKeyStroke } from "../composables/useEvent";
 import { TASK_COLORS } from "../utils/colors";
+import { t } from "../stores/i18n";
 import BaseModal from "./BaseModal.vue";
 
 const emit = defineEmits<{
@@ -21,7 +22,7 @@ onKeyStroke(["0", "1", "2", "3", "4", "5", "6", "7"], (e) => {
 </script>
 
 <template>
-  <BaseModal title="Bulk Set Color" width="min(300px, 92vw)" compact @close="emit('close')">
+  <BaseModal :title="t.bulkSetColor" width="min(300px, 92vw)" compact @close="emit('close')">
     <div class="color-list">
       <button v-for="c in TASK_COLORS" :key="c.key" type="button" class="color-item" @click="pick(c.id || null)">
         <span class="dot" :class="{ none: !c.id }" :style="c.id ? { background: c.hex } : undefined" />

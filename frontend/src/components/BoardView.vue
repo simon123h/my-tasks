@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { useKeyboard } from "../composables/useKeyboard";
 import { useVaultStore, type Project, type Task } from "../stores/vault";
+import { t } from "../stores/i18n";
 import { dateIso } from "../utils/dates";
 import BulkActionBar from "./BulkActionBar.vue";
 import BulkColorModal from "./BulkColorModal.vue";
@@ -172,7 +173,7 @@ async function bulkDelete() {
   if (!targetIds.value.length) return;
   const ids = [...targetIds.value];
   const label = ids.length === 1 ? "this task" : `${ids.length} selected tasks`;
-  if (!window.confirm(`Delete ${label}? This cannot be undone.`)) return;
+  if (!window.confirm(`${t.value.confirmDeletePrefix} ${label}${t.value.confirmDeleteSuffix}`)) return;
   selectedIds.value = new Set();
   await Promise.all(ids.map((id) => store.deleteTask(props.project.id, id)));
 }
@@ -181,7 +182,7 @@ function confirmRecurringDone(tasks: Task[]): boolean {
   const recurring = tasks.filter((t) => t.recurrence && t.status !== "done");
   if (recurring.length === 0) return true;
   const label = recurring.length === 1 ? `"${recurring[0].title}" is a recurring task` : `${recurring.length} selected tasks are recurring`;
-  return window.confirm(`${label}. my-tasks does not advance recurring tasks—marking done will stop it from repeating. Continue?`);
+  return window.confirm(`${label}${t.value.confirmRecurringSuffix}`);
 }
 
 async function handleMoveTask(task: Task, targetBucket: string, position?: number) {
@@ -231,7 +232,7 @@ async function handleSaveTask(updates: Partial<Task>) {
 
 async function handleDeleteTask() {
   if (!selectedTask.value) return;
-  if (!window.confirm(`Delete "${selectedTask.value.title}"? This cannot be undone.`)) return;
+  if (!window.confirm(`${t.value.confirmDeletePrefix} "${selectedTask.value.title}"${t.value.confirmDeleteSuffix}`)) return;
   await store.deleteTask(props.project.id, selectedTask.value.id);
   selectedTask.value = null;
 }

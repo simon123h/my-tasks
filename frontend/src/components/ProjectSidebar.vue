@@ -65,7 +65,7 @@ function onDragEnd() {
           'drag-ghost': p.id === draggedProjectId,
         }"
         draggable="true"
-        title="Double-click to rename, drag to reorder"
+        :title="t.renameReorderProjectHint"
         @dragstart="draggedProjectId = p.id"
         @dragenter.prevent="onDragEnter(p.id)"
         @dragover.prevent
