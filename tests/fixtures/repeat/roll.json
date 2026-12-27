@@ -34,14 +34,18 @@
         },
         "due_date": "2026-10-12",
         "planned_date": "2026-10-12",
-        "reminders": ["2026-10-11T18:00"],
+        "reminders": [
+          "2026-10-11T18:00"
+        ],
         "previous_bucket": "in-progress"
       },
       "expected": {
         "bucket": "in-progress",
         "due_date": "2026-10-19",
         "planned_date": "2026-10-19",
-        "reminders": ["2026-10-18T18:00"],
+        "reminders": [
+          "2026-10-18T18:00"
+        ],
         "body": ""
       }
     },
@@ -98,14 +102,18 @@
           "from": "completion"
         },
         "due_date": "2026-10-01",
-        "reminders": ["2026-09-30T09:00"],
+        "reminders": [
+          "2026-09-30T09:00"
+        ],
         "previous_bucket": "in-progress"
       },
       "expected": {
         "bucket": "in-progress",
         "due_date": "2026-10-15",
         "planned_date": "2026-10-15",
-        "reminders": ["2026-10-14T09:00"],
+        "reminders": [
+          "2026-10-14T09:00"
+        ],
         "body": ""
       }
     },
@@ -202,14 +210,20 @@
           "unit": "week",
           "from": "completion"
         },
-        "reminders": ["2026-10-13T09:00", "2026-10-12T09:00"],
+        "reminders": [
+          "2026-10-13T09:00",
+          "2026-10-12T09:00"
+        ],
         "previous_bucket": "in-progress"
       },
       "expected": {
         "bucket": "in-progress",
         "due_date": null,
         "planned_date": "2026-10-19",
-        "reminders": ["2026-10-19T09:00", "2026-10-20T09:00"],
+        "reminders": [
+          "2026-10-19T09:00",
+          "2026-10-20T09:00"
+        ],
         "body": ""
       }
     },
@@ -291,6 +305,70 @@
       "expected": {
         "bucket": "backlog",
         "due_date": null,
+        "planned_date": "2026-10-19",
+        "reminders": [],
+        "body": ""
+      }
+    },
+    {
+      "name": "weekdays-same-week",
+      "description": "Weekdays picks the next matching weekday in the same week.",
+      "today": "2026-10-12",
+      "task": {
+        "repeat": {
+          "every": 1,
+          "unit": "week",
+          "weekdays": ["mon", "wed", "fri"],
+          "from": "completion"
+        },
+        "previous_bucket": "todo"
+      },
+      "expected": {
+        "bucket": "todo",
+        "due_date": null,
+        "planned_date": "2026-10-14",
+        "reminders": [],
+        "body": ""
+      }
+    },
+    {
+      "name": "weekdays-wrap-every-2-weeks",
+      "description": "When no matching weekday remains in the current week, jump every weeks and pick the first.",
+      "today": "2026-10-16",
+      "task": {
+        "repeat": {
+          "every": 2,
+          "unit": "week",
+          "weekdays": ["mon", "fri"],
+          "from": "completion"
+        },
+        "previous_bucket": "todo"
+      },
+      "expected": {
+        "bucket": "todo",
+        "due_date": null,
+        "planned_date": "2026-10-26",
+        "reminders": [],
+        "body": ""
+      }
+    },
+    {
+      "name": "weekdays-from-due-catchup",
+      "description": "From due with weekdays steps forward until next >= today.",
+      "today": "2026-10-15",
+      "task": {
+        "repeat": {
+          "every": 1,
+          "unit": "week",
+          "weekdays": ["mon", "wed"],
+          "from": "due"
+        },
+        "due_date": "2026-10-05",
+        "previous_bucket": "todo"
+      },
+      "expected": {
+        "bucket": "todo",
+        "due_date": "2026-10-19",
         "planned_date": "2026-10-19",
         "reminders": [],
         "body": ""

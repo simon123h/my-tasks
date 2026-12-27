@@ -10,8 +10,13 @@
     "title": "Implement sidebar documentation links",
     "bucket": "in-progress",
     "position": 1024.5,
-    "tags": ["frontend", "documentation"],
-    "attachments": ["design_mockup.png"],
+    "tags": [
+      "frontend",
+      "documentation"
+    ],
+    "attachments": [
+      "design_mockup.png"
+    ],
     "body": "Body text.\n\n- [x] done item\n- [ ] open item\n",
     "due_date": "2026-06-15",
     "planned_date": "2026-W24",

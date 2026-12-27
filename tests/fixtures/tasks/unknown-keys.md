@@ -9,5 +9,4 @@ nested:
     - x
     - y
 ---
-
 Body

@@ -11,7 +11,10 @@
     "bucket": "todo",
     "position": 1000.0,
     "tags": [],
-    "attachments": ["a.png", "b.pdf"],
+    "attachments": [
+      "a.png",
+      "b.pdf"
+    ],
     "body": "",
     "due_date": null,
     "planned_date": null,

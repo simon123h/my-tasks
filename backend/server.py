@@ -127,6 +127,31 @@ def _extract_buckets(meta: dict[str, Any]) -> list[str]:
     return list(DEFAULT_BUCKETS)
 
 
+def _merge_buckets(
+    existing_raw: Any,
+    requested: list[Any],
+    rename: tuple[str, str] | None = None,
+) -> list[Any]:
+    """Update bucket order/names while preserving rich dict metadata from Jotter index.md."""
+    existing_by_name: dict[str, Any] = {}
+    if isinstance(existing_raw, list):
+        for item in existing_raw:
+            if isinstance(item, dict) and item.get("name"):
+                existing_by_name[str(item["name"])] = dict(item)
+    merged: list[Any] = []
+    for item in requested:
+        name = str(item)
+        if rename and name == rename[1] and rename[0] in existing_by_name:
+            entry = dict(existing_by_name[rename[0]])
+            entry["name"] = rename[1]
+            merged.append(entry)
+        elif name in existing_by_name:
+            merged.append(dict(existing_by_name[name]))
+        else:
+            merged.append(name)
+    return merged
+
+
 def list_projects(vault_dir: Path) -> list[dict[str, Any]]:
     projects: list[dict[str, Any]] = []
     for entry in sorted(vault_dir.iterdir()):
@@ -408,11 +433,11 @@ class VaultHandler(BaseHTTPRequestHandler):
                     meta["title"] = updates["title"].strip()
                 if "position" in updates:
                     meta["position"] = float(updates["position"])
-                if isinstance(updates.get("buckets"), list):
-                    meta["buckets"] = [str(b) for b in updates["buckets"]]
                 rename = updates.get("rename_bucket")
+                rename_pair: tuple[str, str] | None = None
                 if isinstance(rename, dict) and rename.get("from") and rename.get("to"):
                     old_b, new_b = str(rename["from"]), str(rename["to"])
+                    rename_pair = (old_b, new_b)
                     for p in proj_dir.glob("*.md"):
                         if not is_task_file(p.name):
                             continue
@@ -421,8 +446,12 @@ class VaultHandler(BaseHTTPRequestHandler):
                         if t["status"] == old_b:
                             t["status"] = new_b
                             write_task_file(p, t, parsed[0])
+                if isinstance(updates.get("buckets"), list):
+                    meta["buckets"] = _merge_buckets(
+                        meta.get("buckets"), updates["buckets"], rename_pair
+                    )
                 atomic_write(index_path, dump_frontmatter(meta, body))
-                self._send_json(HTTPStatus.OK, {"id": pid, "buckets": meta.get("buckets", [])})
+                self._send_json(HTTPStatus.OK, {"id": pid, "buckets": _extract_buckets(meta)})
             case ["api", "projects", pid, "tasks", tid]:
                 task_path = self.vault_dir / pid / f"{tid}.md"
                 if not task_path.is_file():

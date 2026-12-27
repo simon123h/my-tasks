@@ -10,7 +10,9 @@
     "title": "Grüße 🌍 — 日本語",
     "bucket": "todo",
     "position": 1000.0,
-    "tags": ["überprüfen"],
+    "tags": [
+      "überprüfen"
+    ],
     "attachments": [],
     "body": "Ünïcödé body ✓\n",
     "due_date": null,

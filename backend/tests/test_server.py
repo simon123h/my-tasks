@@ -193,3 +193,62 @@ def test_static_serving_and_no_store(tmp_path: Path) -> None:
     finally:
         srv.shutdown()
         srv.server_close()
+
+
+def test_patch_project_preserves_index_metadata(tmp_path: Path) -> None:
+    proj = tmp_path / "rich"
+    proj.mkdir()
+    index_path = proj / "index.md"
+    index_path.write_text(
+        "---\n"
+        "title: Rich\n"
+        "custom_key: keep-me\n"
+        "buckets:\n"
+        "  - name: todo\n"
+        "    title: To Do\n"
+        "    color: blue\n"
+        "    max_tasks: 5\n"
+        "    is_default: true\n"
+        "  - name: done\n"
+        "    title: Done\n"
+        "    done_clean_period: 30d\n"
+        "---\n\n"
+        "Project notes.\n",
+        encoding="utf-8",
+    )
+
+    VaultHandler.vault_dir = tmp_path
+    VaultHandler.static_dir = None
+    srv = ThreadingHTTPServer(("127.0.0.1", 0), VaultHandler)
+    port = srv.server_address[1]
+    t = threading.Thread(target=srv.serve_forever, daemon=True)
+    t.start()
+    try:
+        base = f"http://127.0.0.1:{port}"
+        status, body = _req(
+            f"{base}/api/projects/rich",
+            "PATCH",
+            {
+                "buckets": ["backlog", "done"],
+                "rename_bucket": {"from": "todo", "to": "backlog"},
+            },
+        )
+        assert status == 200 and body == {"id": "rich", "buckets": ["backlog", "done"]}
+        meta, notes = parse_frontmatter(index_path.read_text(encoding="utf-8"))
+        assert meta["custom_key"] == "keep-me"
+        assert meta["buckets"][0] == {
+            "name": "backlog",
+            "title": "To Do",
+            "color": "blue",
+            "max_tasks": 5,
+            "is_default": True,
+        }
+        assert meta["buckets"][1] == {
+            "name": "done",
+            "title": "Done",
+            "done_clean_period": "30d",
+        }
+        assert notes.strip() == "Project notes."
+    finally:
+        srv.shutdown()
+        srv.server_close()

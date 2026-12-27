@@ -10,7 +10,11 @@
     "title": "Comma separated tags",
     "bucket": "todo",
     "position": 1000.0,
-    "tags": ["alpha", "beta", "gamma"],
+    "tags": [
+      "alpha",
+      "beta",
+      "gamma"
+    ],
     "attachments": [],
     "body": "",
     "due_date": null,

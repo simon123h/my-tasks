@@ -10,7 +10,9 @@
     "title": "Bad values",
     "bucket": "todo",
     "position": 1000.0,
-    "tags": ["fine"],
+    "tags": [
+      "fine"
+    ],
     "attachments": [],
     "body": "Still readable.\n",
     "due_date": null,

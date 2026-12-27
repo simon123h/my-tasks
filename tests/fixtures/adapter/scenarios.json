@@ -5,19 +5,10 @@
       "name": "a task is created in a column and moved to another",
       "steps": [
         { "op": "createProject", "args": ["Contract move"], "save": "project" },
-        {
-          "op": "createTask",
-          "args": [{ "$ref": "project.id" }, { "title": "Write report", "bucket": "todo", "tags": ["work"], "priority": "high" }],
-          "save": "task",
-          "match": { "title": "Write report", "bucket": "todo", "tags": ["work"], "priority": "high" }
-        },
+        { "op": "createTask", "args": [{ "$ref": "project.id" }, { "title": "Write report", "bucket": "todo", "tags": ["work"], "priority": "high" }], "save": "task", "match": { "title": "Write report", "bucket": "todo", "tags": ["work"], "priority": "high" } },
         { "op": "moveTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, "done", 1000], "match": { "bucket": "done" } },
         { "op": "getTasks", "args": [{ "$ref": "project.id" }], "pick": "bucket", "equals": ["done"] },
-        {
-          "op": "getTask",
-          "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }],
-          "match": { "title": "Write report", "bucket": "done" }
-        }
+        { "op": "getTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }], "match": { "title": "Write report", "bucket": "done" } }
       ]
     },
     {
@@ -35,11 +26,7 @@
       "steps": [
         { "op": "createProject", "args": ["Contract edit"], "save": "project" },
         { "op": "createTask", "args": [{ "$ref": "project.id" }, { "title": "Draft", "bucket": "todo" }], "save": "task" },
-        {
-          "op": "updateTask",
-          "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, { "title": "Final", "body": "- [ ] one", "due_date": "2031-05-04" }],
-          "match": { "title": "Final", "body": "- [ ] one", "due_date": "2031-05-04" }
-        },
+        { "op": "updateTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, { "title": "Final", "body": "- [ ] one", "due_date": "2031-05-04" }], "match": { "title": "Final", "body": "- [ ] one", "due_date": "2031-05-04" } },
         { "op": "getTasks", "args": [{ "$ref": "project.id" }, { "search": "Final" }], "pick": "title", "equals": ["Final"] },
         { "op": "getTasks", "args": [{ "$ref": "project.id" }, { "search": "Draft" }], "pick": "title", "equals": [] },
         { "op": "deleteTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }] },
@@ -51,21 +38,9 @@
       "steps": [
         { "op": "createProject", "args": ["Contract planned"], "save": "project" },
         { "op": "createTask", "args": [{ "$ref": "project.id" }, { "title": "Later", "bucket": "todo" }], "save": "task" },
-        {
-          "op": "updateTask",
-          "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, { "planned_date": "2031-W19" }],
-          "match": { "bucket": "todo", "planned_date": "2031-W19" }
-        },
-        {
-          "op": "updateTask",
-          "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, { "planned_date": "2031-05-04" }],
-          "match": { "planned_date": "2031-05-04" }
-        },
-        {
-          "op": "updateTask",
-          "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, { "planned_date": "" }],
-          "match": { "bucket": "todo" }
-        },
+        { "op": "updateTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, { "planned_date": "2031-W19" }], "match": { "bucket": "todo", "planned_date": "2031-W19" } },
+        { "op": "updateTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, { "planned_date": "2031-05-04" }], "match": { "planned_date": "2031-05-04" } },
+        { "op": "updateTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, { "planned_date": "" }], "match": { "bucket": "todo" } },
         { "op": "getTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }], "absent": ["planned_date"] }
       ]
     },
@@ -90,11 +65,7 @@
         { "op": "createProject", "args": ["Contract rename"], "save": "project" },
         { "op": "updateProject", "args": [{ "$ref": "project.id" }, { "done_clean_period": 14 }], "match": { "done_clean_period": 14 } },
         { "op": "createTask", "args": [{ "$ref": "project.id" }, { "title": "Kept", "bucket": "todo" }] },
-        {
-          "op": "updateProject",
-          "args": [{ "$ref": "project.id" }, { "title": "Contract renamed" }],
-          "match": { "title": "Contract renamed", "done_clean_period": 14 }
-        },
+        { "op": "updateProject", "args": [{ "$ref": "project.id" }, { "title": "Contract renamed" }], "match": { "title": "Contract renamed", "done_clean_period": 14 } },
         { "op": "getTasks", "args": [{ "$ref": "project.id" }], "pick": "title", "equals": ["Kept"] }
       ]
     },
@@ -120,19 +91,8 @@
       "skip": { "demo": "the demo stores `repeat` but does not roll a task over when it is completed" },
       "steps": [
         { "op": "createProject", "args": ["Contract repeat"], "save": "project" },
-        {
-          "op": "createTask",
-          "args": [
-            { "$ref": "project.id" },
-            { "title": "Water plants", "bucket": "todo", "due_date": "2031-05-04", "repeat": { "every": 1, "unit": "week", "from": "due" } }
-          ],
-          "save": "task"
-        },
-        {
-          "op": "moveTask",
-          "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, "done", 1000],
-          "match": { "bucket": "todo", "due_date": "2031-05-11" }
-        }
+        { "op": "createTask", "args": [{ "$ref": "project.id" }, { "title": "Water plants", "bucket": "todo", "due_date": "2031-05-04", "repeat": { "every": 1, "unit": "week", "from": "due" } }], "save": "task" },
+        { "op": "moveTask", "args": [{ "$ref": "project.id" }, { "$ref": "task.id" }, "done", 1000], "match": { "bucket": "todo", "due_date": "2031-05-11" } }
       ]
     }
   ]

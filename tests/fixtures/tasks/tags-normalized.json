@@ -10,7 +10,10 @@
     "title": "Tag clean-up",
     "bucket": "todo",
     "position": 1000.0,
-    "tags": ["frontend", "bug"],
+    "tags": [
+      "frontend",
+      "bug"
+    ],
     "attachments": [],
     "body": "",
     "due_date": null,

@@ -1,7 +1,6 @@
 ---
 title: Horizontal rules
 ---
-
 Intro
 
 ---
