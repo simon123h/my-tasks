@@ -41,20 +41,23 @@ def _host_without_port(raw_host: str) -> str:
     return host.split(":", 1)[0]
 
 
+_LOOPBACK_ORIGIN_HOSTS = {"127.0.0.1": "127.0.0.1", "localhost": "localhost", "::1": "[::1]"}
+
+
 def _safe_loopback_origin(origin: str | None) -> str | None:
     """Return a sanitized loopback Origin string, or None if invalid/non-loopback."""
     if not origin or "\r" in origin or "\n" in origin:
         return None
     parsed = urlparse(origin)
-    host = (parsed.hostname or "").lower()
-    if parsed.scheme not in {"http", "https"} or host not in _LOOPBACK_HOSTS:
+    scheme = "https" if parsed.scheme == "https" else "http" if parsed.scheme == "http" else None
+    safe_host = _LOOPBACK_ORIGIN_HOSTS.get((parsed.hostname or "").lower())
+    if scheme is None or safe_host is None:
         return None
     try:
-        port = f":{parsed.port}" if parsed.port is not None else ""
+        port = f":{int(parsed.port)}" if parsed.port is not None else ""
     except ValueError:
         return None
-    bracketed = f"[{host}]" if ":" in host else host
-    return f"{parsed.scheme}://{bracketed}{port}"
+    return f"{scheme}://{safe_host}{port}"
 
 
 def is_local_request_allowed(
