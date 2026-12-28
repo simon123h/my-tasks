@@ -90,8 +90,6 @@ const MESSAGES = {
     clearSelection: "Clear selection (Esc)",
     confirmDeletePrefix: "Delete",
     confirmDeleteSuffix: "? This cannot be undone.",
-    confirmRecurringSuffix:
-      ". my-tasks does not advance recurring tasks—marking done will stop it from repeating. Continue?",
     conflictWarning: "This task was modified externally. Reloaded the latest version.",
     repeat: "Repeat",
     repeatNone: "None",
@@ -180,8 +178,6 @@ const MESSAGES = {
     clearSelection: "Auswahl aufheben (Esc)",
     confirmDeletePrefix: "Löschen:",
     confirmDeleteSuffix: "? Dies kann nicht rückgängig gemacht werden.",
-    confirmRecurringSuffix:
-      ". my-tasks setzt wiederkehrende Aufgaben nicht fort – als erledigt markieren beendet die Wiederholung. Fortfahren?",
     conflictWarning: "Diese Aufgabe wurde extern geändert. Die neueste Version wurde geladen.",
     repeat: "Wiederholung",
     repeatNone: "Keine",
