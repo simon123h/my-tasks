@@ -10,7 +10,7 @@ REPO="simon123h/my-tasks"
 TARGET_DIR="$1"
 
 TAG=$(curl -fsSL "https://api.github.com/repos/${REPO}/releases/latest" | grep -m1 '"tag_name":' | cut -d'"' -f4)
-ZIP_URL="https://github.com/${REPO}/releases/download/${TAG}/my-tasks-${TAG}.zip"
+ZIP_URL="https://github.com/${REPO}/releases/download/${TAG}/my-tasks-${TAG}-slim.zip"
 
 TMP_DIR=$(mktemp -d)
 trap 'rm -rf "$TMP_DIR"' EXIT
