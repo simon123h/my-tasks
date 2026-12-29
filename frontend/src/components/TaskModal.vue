@@ -5,6 +5,7 @@ import { t } from "../stores/i18n";
 import type { RepeatRule, Task } from "../stores/vault";
 import { parseQuickAdd } from "../utils/quickAdd";
 import { TASK_COLORS } from "../utils/colors";
+import { continueListOnEnter } from "../utils/listContinuation";
 
 const props = defineProps<{
   task: Task | null;
@@ -121,6 +122,17 @@ function buildRepeatRule(): RepeatRule | null {
   return rule;
 }
 
+function onNotesEnter(e: KeyboardEvent) {
+  if (e.isComposing || e.shiftKey || e.ctrlKey || e.metaKey || e.altKey) return;
+  const el = e.currentTarget as HTMLTextAreaElement;
+  const edit = continueListOnEnter(el.value, el.selectionStart ?? el.value.length, el.selectionEnd ?? el.value.length);
+  if (!edit) return;
+  e.preventDefault();
+  el.setRangeText(edit.insert, edit.from, edit.to, "end");
+  el.setSelectionRange(edit.cursor, edit.cursor);
+  body.value = el.value;
+}
+
 function submit() {
   const manualTags = tagsText.value
     .split(",")
@@ -143,6 +155,7 @@ function submit() {
       body: body.value,
     });
   } else {
+    const bodyChanged = body.value !== (props.task.body ?? "");
     emit("save", {
       title: title.value.trim() || "Untitled Task",
       status: status.value,
@@ -152,8 +165,12 @@ function submit() {
       planned_date: plannedDate.value || null,
       tags: manualTags,
       repeat,
-      body: body.value,
-      ...(props.task.body_hash ? { expected_body_hash: props.task.body_hash } : {}),
+      ...(bodyChanged
+        ? {
+            body: body.value,
+            ...(props.task.body_hash ? { expected_body_hash: props.task.body_hash } : {}),
+          }
+        : {}),
     });
   }
   emit("close");
@@ -184,7 +201,13 @@ function submit() {
 
       <label class="full">
         Notes (Ctrl+Space to toggle checklist)
-        <textarea v-model="body" rows="12" :placeholder="t.notesPlaceholder" @keydown.ctrl.space.prevent="toggleCurrentLine" />
+        <textarea
+          v-model="body"
+          rows="12"
+          :placeholder="t.notesPlaceholder"
+          @keydown.ctrl.space.prevent="toggleCurrentLine"
+          @keydown.enter="onNotesEnter"
+        />
       </label>
 
       <div class="add-checklist">

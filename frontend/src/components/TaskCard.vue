@@ -95,6 +95,14 @@ const checklistStats = computed(() => {
   }
   return total > 0 ? { done, total } : null;
 });
+const HEX_COLOR_RE = /^#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$/;
+const hexColorStyle = computed(() => {
+  if (!props.task.color || !HEX_COLOR_RE.test(props.task.color)) return undefined;
+  return {
+    background: `color-mix(in srgb, ${props.task.color} 12%, var(--theme-bg-card))`,
+    borderColor: `color-mix(in srgb, ${props.task.color} 35%, var(--theme-border))`,
+  };
+});
 </script>
 
 <template>
@@ -102,7 +110,7 @@ const checklistStats = computed(() => {
     class="card"
     :data-task-id="isGhost ? undefined : task.id"
     :class="[
-      task.color ? `color-${task.color}` : '',
+      task.color && !hexColorStyle ? `color-${task.color}` : '',
       {
         ghost: isGhost,
         dragging: isDragging,
@@ -110,6 +118,7 @@ const checklistStats = computed(() => {
         selected: isSelected,
       },
     ]"
+    :style="hexColorStyle"
     :draggable="!isGhost"
     @dragstart="emit('dragstart', task)"
     @dragover.prevent="onDragOver"
